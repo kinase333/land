@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="實價洞察">
+<title>實價登錄洞察</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🏘️%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.heat/0.2.0/leaflet-heat.js"></script>
+<style>
+:root{--bg:#0b1020;--card:#141c38;--card2:#1a2346;--line:rgba(148,163,184,.16);--text:#e8ecff;--muted:#8d98c4;--accent:#7c8cff;--accent2:#22d3ee;--up:#fb7185;--down:#34d399;--warn:#fbbf24;
+  --biz:#ff6b8b;--rent:#ffb547;--sale:#2dd4bf;--remark:#a78bfa;--font:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;--safeb:env(safe-area-inset-bottom,0px);--safet:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:light){:root:not([data-theme=dark]){--bg:#f3f5fb;--card:#ffffff;--card2:#eef1fa;--line:rgba(30,41,59,.12);--text:#1b2340;--muted:#5d6890}}
+:root[data-theme=light]{--bg:#f3f5fb;--card:#ffffff;--card2:#eef1fa;--line:rgba(30,41,59,.12);--text:#1b2340;--muted:#5d6890}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);font-size:15px}
+body{padding-bottom:calc(68px + var(--safeb));overscroll-behavior-y:contain}
+button,select,input{font-family:inherit;color:var(--text);font-size:14px}
+/* header */
+header{position:sticky;top:0;z-index:1500;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(14px);padding:calc(10px + var(--safet)) 14px 8px;border-bottom:1px solid var(--line)}
+.h1{display:flex;align-items:center;gap:10px}
+.logo{width:32px;height:32px;border-radius:10px;background:conic-gradient(from 200deg,var(--biz),var(--rent),var(--sale),var(--remark),var(--biz));display:grid;place-items:center;flex:none}
+.logo span{width:24px;height:24px;border-radius:7px;background:var(--bg);display:grid;place-items:center;font-size:13px}
+.ttl{flex:1;min-width:0}.ttl b{font-size:16px}.ttl small{display:block;color:var(--muted);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{background:var(--card2);border:1px solid var(--line);border-radius:10px;width:36px;height:36px;display:grid;place-items:center;font-size:16px}
+.bar2{display:flex;gap:8px;margin-top:8px;align-items:center}
+.seg{display:flex;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:3px;flex:none}
+.seg button{border:none;background:none;padding:6px 10px;border-radius:9px;color:var(--muted);font-size:13.5px}
+.seg button.on{background:var(--c,var(--accent));color:#fff}
+.seg button:disabled{opacity:.3}
+.area{flex:1;min-width:0;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:7px 10px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.area::after{content:" ▾";color:var(--muted)}
+#demo{display:none;background:linear-gradient(90deg,#f59e0b,#ef4444);color:#fff;font-size:12px;text-align:center;padding:4px}
+main{padding:12px 12px 20px}
+.view{display:none}.view.on{display:block;animation:f .25s}
+@keyframes f{from{opacity:0;transform:translateY(4px)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.card h3{margin:0 0 2px;font-size:15px}
+.sub{color:var(--muted);font-size:12px;margin-bottom:8px}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;position:relative;overflow:hidden}
+.kpi .l{color:var(--muted);font-size:12px}.kpi .v{font-size:22px;font-weight:700;margin:4px 0 2px;font-variant-numeric:tabular-nums}.kpi .v small{font-size:11px;color:var(--muted);font-weight:400;margin-left:2px}
+.kpi .d{font-size:12px}.kpi .g{position:absolute;right:-24px;top:-24px;width:80px;height:80px;border-radius:50%;background:var(--c);opacity:.2;filter:blur(14px)}
+.up{color:var(--up)}.down{color:var(--down)}.muted{color:var(--muted)}
+.chart{width:100%;height:260px}.chart.t{height:320px}.chart.s{height:220px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--card2);border-radius:999px;padding:5px 11px;font-size:12.5px;color:var(--muted)}
+.chip.on{color:#fff;background:var(--accent);border-color:transparent}
+.ins{display:flex;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:13.5px;line-height:1.5}.ins:last-child{border:none}.ins b{color:var(--accent2)}
+.list .it{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line)}.list .it:last-child{border:none}
+.it .nm{flex:1;min-width:0}.it .nm b{display:block;font-size:14.5px}.it .nm small{color:var(--muted);font-size:12px}
+.it .vv{text-align:right;font-variant-numeric:tabular-nums}.it .vv b{display:block}
+.rank{width:22px;color:var(--muted);font-size:12px;text-align:center}
+nav#bn{position:fixed;left:0;right:0;bottom:0;z-index:2000;display:flex;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding-bottom:var(--safeb)}
+nav#bn button{flex:1;border:none;background:none;padding:8px 0 7px;color:var(--muted);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav#bn button i{font-style:normal;font-size:20px;filter:grayscale(1);opacity:.7}
+nav#bn button.on{color:var(--text)}nav#bn button.on i{filter:none;opacity:1}
+/* sheets */
+.sheet{position:fixed;inset:0;z-index:3000;display:none}
+.sheet .bd{position:absolute;inset:0;background:rgba(0,0,0,.5)}
+.sheet .pn{position:absolute;left:0;right:0;bottom:0;max-height:85vh;overflow:auto;background:var(--card);border-radius:20px 20px 0 0;padding:14px 14px calc(18px + var(--safeb));animation:up .22s}
+.sheet.full .pn{top:0;max-height:none;border-radius:0;padding-top:calc(12px + var(--safet))}
+@keyframes up{from{transform:translateY(30px);opacity:.5}}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 10px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.grid3 button{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 4px;font-size:14px}
+.grid3 button.on{background:var(--accent);color:#fff;border-color:transparent}
+.gh{color:var(--muted);font-size:12px;margin:12px 2px 6px}
+.rp{display:flex;align-items:center;gap:10px;padding:12px 4px;border-bottom:1px solid var(--line)}.rp b{flex:1}.rp::after{content:"›";color:var(--muted);font-size:20px}
+.tw{overflow-x:auto;margin-top:8px;border-radius:10px;border:1px solid var(--line)}
+table{border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums;min-width:100%}
+th,td{padding:6px 7px;border-bottom:1px solid var(--line);white-space:nowrap;text-align:right}
+th{background:var(--card2);color:var(--muted);font-weight:500;position:sticky;top:0}
+td:first-child,th:first-child{text-align:left;position:sticky;left:0;background:var(--card);z-index:1}
+th:first-child{background:var(--card2);z-index:2}
+tr.sep td{background:var(--card2)}
+#map{position:relative;z-index:0;isolation:isolate;height:calc(100dvh - 250px - var(--safeb));min-height:320px;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--card);color:var(--text)}
+.lg{background:var(--card);color:var(--text);border-radius:10px;padding:6px 9px;font-size:11.5px;border:1px solid var(--line)}
+.lgbar{height:8px;width:140px;border-radius:4px;background:linear-gradient(90deg,#2563eb,#22d3ee,#a3e635,#facc15,#f97316,#ef4444)}
+.badge{display:inline-block;padding:1px 7px;border-radius:999px;font-size:11px}
+.loading{display:grid;place-items:center;height:70vh;color:var(--muted);text-align:center;line-height:1.8}
+.spin{width:38px;height:38px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--accent);animation:sp 1s linear infinite;margin:0 auto 10px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.btn{background:var(--accent);color:#fff;border:none;border-radius:12px;padding:10px 14px;font-size:14px}
+details summary{color:var(--muted);font-size:12.5px;padding:6px 0}
+</style>
+</head>
+<body>
+<div id="demo">🎲 示範資料（隨機產生，僅供展示）</div>
+<header>
+  <div class="h1"><div class="logo"><span>🏘️</span></div><div class="ttl"><b>實價登錄洞察</b><small id="hsub">載入中…</small></div><button class="ib" id="btnInfo" aria-label="資料說明">ⓘ</button></div>
+  <div class="bar2"><div class="seg" id="catSeg"></div><button class="area" id="btnArea">全國</button></div>
+</header>
+<main>
+  <div id="boot" class="loading"><div><div class="spin"></div>讀取資料中…</div></div>
+  <section class="view" id="v-home">
+    <div class="kpis" id="kpis"></div>
+    <div class="card"><h3>📈 價量走勢</h3><div class="sub" id="trSub"></div><div class="chips" id="rng"></div><div id="cTrend" class="chart t"></div></div>
+    <div class="card"><h3>💡 市場脈搏</h3><div id="ins"></div></div>
+    <div class="card"><h3>🏢 建物型態</h3><div class="sub" id="tySub"></div><div id="cType" class="chart s"></div></div>
+    <div class="card"><h3>🕰️ 屋齡與單價</h3><div class="sub" id="agSub"></div><div id="cAge" class="chart s"></div></div>
+  </section>
+  <section class="view" id="v-trend">
+    <div class="card"><h3>⚖️ 區域比較</h3><div class="sub">目前區域 vs 所屬縣市 vs 全國（月中位單價）</div><div class="chips" id="rng2"></div><div id="cCmp" class="chart t"></div></div>
+    <div class="card"><h3>📊 單價年增率</h3><div class="sub">月中位單價較去年同月</div><div id="cYoy" class="chart"></div></div>
+    <div class="card" id="cancelCard"><h3>🧾 預售屋解約</h3><div class="sub">依解約月份</div><div id="cCan" class="chart"></div></div>
+  </section>
+  <section class="view" id="v-town">
+    <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h3 id="twTitle">🏙️ 行政區排行</h3></div><div class="sub" id="twSub"></div>
+      <div class="chips" id="twSort"></div><div class="list" id="twList"></div></div>
+    <div class="card" id="remCard"><h3>🏗️ 近期預售建案</h3><div class="sub" id="remSub"></div><div class="list" id="remList"></div></div>
+  </section>
+  <section class="view" id="v-report"><div class="card"><h3>📑 例行報告</h3><div class="sub" id="rpSub"></div><div id="rpList"></div></div></section>
+  <section class="view" id="v-map">
+    <div class="chips" id="mapMode" style="margin-bottom:8px"></div>
+    <div id="map"></div>
+  </section>
+</main>
+<nav id="bn"></nav>
+<div class="sheet" id="shArea"><div class="bd"></div><div class="pn"><div class="grab"></div><div id="areaBody"></div></div></div>
+<div class="sheet full" id="shRp"><div class="pn"><div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><button class="ib" id="rpBack">‹</button><div style="flex:1;min-width:0"><b id="rpT" style="font-size:15px"></b><div class="sub" id="rpD" style="margin:0"></div></div></div><div id="rpBody"></div></div></div>
+<div class="sheet" id="shInfo"><div class="bd"></div><div class="pn"><div class="grab"></div><div id="infoBody"></div></div></div>
+<input type="file" id="pick" multiple webkitdirectory style="display:none">
+
+<script>
+'use strict';
+const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => Array.from(e.querySelectorAll(s));
+const CATS = { biz: { name: '買賣', c: '#ff6b8b', unit: '萬/坪', tu: '萬' }, rent: { name: '租賃', c: '#ffb547', unit: '元/坪/月', tu: '元' }, sale: { name: '預售屋', c: '#2dd4bf', unit: '萬/坪', tu: '萬' } };
+const REGIONS = ['全國', '臺北市', '新北市', '桃園市', '臺中市', '臺南市', '高雄市', '新竹', '其他'];
+const RCOL = ['#e8ecff', '#ff6b8b', '#ffb547', '#2dd4bf', '#7c8cff', '#facc15', '#22d3ee', '#a78bfa', '#94a3b8'];
+const M0 = 1200; const mLab = (m) => { const t = m + M0; return `${Math.floor(t / 12) + 1911}-${String(t % 12 + 1).padStart(2, '0')}`; };
+const ST = { cat: 'biz', city: -1, town: -1, tab: 'home', rng: 36, map: 'price', rp: null, rpF: 'Q', rpV: 'raw', rpR: new Set([0, 1, 2, 3, 4, 5, 6]), twSort: 'p', twWin: 12, fpReg: 0, bandReg: 1 };
+let META, AGG = {}, MAPD = {}, REM = null, REP = null;
+const fmt = (v, d = 0) => v == null || !Number.isFinite(v) ? '–' : v.toLocaleString('zh-TW', { minimumFractionDigits: d, maximumFractionDigits: d });
+const pct = (r, d = 1) => Number.isFinite(r) ? (r >= 0 ? '+' : '') + (r * 100).toFixed(d) + '%' : '–';
+const cv = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const hexA = (h, a) => { h = h.replace('#', ''); const n = parseInt(h, 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`; };
+const esc = (v) => String(v ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+try { const t = localStorage.getItem('m_theme'); if (t) document.documentElement.dataset.theme = t; Object.assign(ST, JSON.parse(localStorage.getItem('m_state') || '{}'), { rpR: ST.rpR }); } catch (e) {}
+const save = () => { try { const { cat, city, town, tab, rng, map, rpF, twSort } = ST; localStorage.setItem('m_state', JSON.stringify({ cat, city, town, tab, rng, map, rpF, twSort })); } catch (e) {} };
+
+/* ---------- 載入 ---------- */
+async function getJSON(p) { const r = await fetch(p, { cache: 'no-cache' }); if (!r.ok) throw new Error(p + ' ' + r.status); return r.json(); }
+async function boot() {
+  try {
+    META = await getJSON('data/meta.json');
+    const want = META.files.filter(f => /agg_|reports|remark/.test(f) && f !== 'data/meta.json');
+    const got = await Promise.all(want.map(f => getJSON(f).then(j => [f, j]).catch(() => [f, null])));
+    for (const [f, j] of got) { if (!j) continue; if (f.includes('agg_')) AGG[j.cat] = j; else if (f.includes('reports')) REP = j; else if (f.includes('remark')) REM = j; }
+    start();
+  } catch (e) {
+    $('#boot').innerHTML = `<div>找不到資料檔（data/meta.json）。<br><span class="muted" style="font-size:13px">若是直接開啟本機檔案，請按下方選擇含 data 資料夾的目錄</span><br><button class="btn" onclick="$('#pick').click()" style="margin-top:12px">📂 選擇資料夾</button></div>`;
+  }
+}
+$('#pick').onchange = async (e) => {
+  const fs = Array.from(e.target.files); const rd = async (n) => { const f = fs.find(x => x.webkitRelativePath.endsWith(n)); return f ? JSON.parse(await f.text()) : null; };
+  META = await rd('data/meta.json'); if (!META) { alert('沒有 data/meta.json'); return; }
+  for (const f of META.files) { const j = await rd(f); if (!j) continue; if (f.includes('agg_')) AGG[j.cat] = j; else if (f.includes('reports')) REP = j; else if (f.includes('remark')) REM = j; else if (f.includes('map_')) MAPD[j.cat] = j; }
+  start();
+};
+function start() {
+  $('#boot').remove();
+  if (META.demo) $('#demo').style.display = 'block';
+  (META.fonts || []).forEach(c => { const st = document.createElement('style'); st.textContent = `@font-face{font-family:"rw${c}";src:url(fonts/${c}.woff)}.rw${c}{font-family:"rw${c}",var(--font)}`; document.head.appendChild(st); });
+  if (!AGG[ST.cat]) ST.cat = Object.keys(CATS).find(k => AGG[k]) || 'biz';
+  if (ST.city >= META.cities.length) ST.city = -1; if (ST.town >= META.towns.length) ST.town = -1;
+  $('#catSeg').innerHTML = Object.entries(CATS).map(([k, v]) => `<button data-c="${k}" style="--c:${v.c}" ${AGG[k] ? '' : 'disabled'}>${v.name}</button>`).join('');
+  $$('#catSeg button').forEach(b => b.onclick = () => { ST.cat = b.dataset.c; refresh(); });
+  $('#bn').innerHTML = [['home', '🏠', '總覽'], ['trend', '📈', '趨勢'], ['town', '🏙️', '行政區'], ['report', '📑', '報告'], ['map', '🗺️', '地圖']].map(([k, i, l]) => `<button data-t="${k}"><i>${i}</i>${l}</button>`).join('');
+  if (!REP) $('#bn button[data-t=report]').remove();
+  $$('#bn button').forEach(b => b.onclick = () => { ST.tab = b.dataset.t; refresh(); window.scrollTo(0, 0); });
+  $('#btnArea').onclick = openArea; $('#btnInfo').onclick = openInfo;
+  $$('.sheet .bd').forEach(b => b.onclick = () => b.parentElement.style.display = 'none');
+  $('#rpBack').onclick = () => { $('#shRp').style.display = 'none'; ST.rp = null; };
+  refresh();
+}
+
+/* ---------- 區域 ---------- */
+const lvl = () => ST.town >= 0 ? ['T', ST.town] : ST.city >= 0 ? ['C', ST.city] : ['N', 0];
+const areaName = () => ST.town >= 0 ? META.cities[META.towns[ST.town][0]][1] + META.towns[ST.town][1] : ST.city >= 0 ? META.cities[ST.city][1] : '全國';
+function openArea() {
+  const sh = $('#shArea'); const body = $('#areaBody');
+  const cityHas = (k) => Object.values(AGG).some(A => A.win.p.L24.C.cnt[k] > 0);
+  const draw = (c) => {
+    let h = `<div style="display:flex;justify-content:space-between;align-items:center"><b>選擇區域</b><button class="chip" id="arAll">全國</button></div>`;
+    const groups = {}; META.cities.forEach((x, k) => (groups[x[2]] = groups[x[2]] || []).push(k));
+    for (const g in groups) h += `<div class="gh">${g === '東・離島' ? '東部・離島' : g + '部'}</div><div class="grid3">${groups[g].map(k => `<button data-c="${k}" class="${k === c ? 'on' : ''}" style="${cityHas(k) ? '' : 'opacity:.35'}">${META.cities[k][1]}</button>`).join('')}</div>`;
+    if (c >= 0) { const ts = META.towns.map((t, i) => [t, i]).filter(([t]) => t[0] === c);
+      h += `<div class="gh">${META.cities[c][1]}的行政區</div><div class="grid3"><button data-t="-1" class="${ST.town < 0 && ST.city === c ? 'on' : ''}">全${META.cities[c][1].slice(-1)}</button>${ts.map(([t, i]) => `<button data-t="${i}" class="${i === ST.town ? 'on' : ''}">${t[1]}</button>`).join('')}</div>`; }
+    body.innerHTML = h;
+    $('#arAll').onclick = () => { ST.city = -1; ST.town = -1; sh.style.display = 'none'; refresh(); };
+    $$('button[data-c]', body).forEach(b => b.onclick = () => draw(+b.dataset.c));
+    $$('button[data-t]', body).forEach(b => b.onclick = () => { ST.city = c; ST.town = +b.dataset.t; sh.style.display = 'none'; refresh(); });
+  };
+  draw(ST.town >= 0 ? META.towns[ST.town][0] : ST.city); sh.style.display = 'block';
+}
+function openInfo() {
+  const b = new Date(META.built);
+  $('#infoBody').innerHTML = `<b style="font-size:16px">📘 資料說明</b><p class="muted" style="line-height:1.8;font-size:13.5px">資料來源：內政部不動產交易實價查詢服務網<br>彙總時間：${b.toLocaleString()}<br>${META.label ? '原始資料：' + esc(META.label) + '<br>' : ''}${Object.entries(META.cats).map(([k, n]) => `${k === 'remark' ? '預售屋建案' : CATS[k].name}：${fmt(n)} 筆`).join('、')}<br>${esc(META.note)}</p>
+    <p class="muted" style="font-size:12.5px;line-height:1.7">📲 加到主畫面：iPhone 在 Safari 按「分享 → 加入主畫面」；Android 在 Chrome 選單按「加到主畫面」。</p>
+    <div style="display:flex;gap:8px"><button class="btn" id="thm">🌗 切換深淺色</button><button class="btn" style="background:var(--card2);color:var(--text)" onclick="location.reload()">🔄 重新整理</button></div>`;
+  $('#thm').onclick = () => { const t = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light'; document.documentElement.dataset.theme = t; try { localStorage.setItem('m_theme', t); } catch (e) {} location.reload(); };
+  $('#shInfo').style.display = 'block';
+}
+
+/* ---------- 圖表共用 ---------- */
+const CH = {};
+function ch(id) { const el = document.getElementById(id); if (!el) return null; if (CH[id] && CH[id].getDom() === el) return CH[id]; if (CH[id]) CH[id].dispose(); CH[id] = echarts.init(el); return CH[id]; }
+window.addEventListener('resize', () => Object.values(CH).forEach(c => c.resize()));
+function bo() { const t = cv('--text'), m = cv('--muted'), l = cv('--line'); return { animationDuration: 400, backgroundColor: 'transparent', textStyle: { fontFamily: cv('--font'), color: t }, tooltip: { trigger: 'axis', confine: true, backgroundColor: cv('--card'), borderColor: l, textStyle: { color: t, fontSize: 12 } },
+  legend: { top: 0, textStyle: { color: m, fontSize: 11 }, itemWidth: 14, itemHeight: 8, type: 'scroll' }, grid: { left: 42, right: 12, top: 30, bottom: 28, containLabel: false }, _a: { axisLine: { lineStyle: { color: l } }, axisLabel: { color: m, fontSize: 10 }, splitLine: { lineStyle: { color: l } } } }; }
+const ax = (o, x) => Object.assign({}, o._a, x || {});
+const grad = (c) => new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: hexA(c, .4) }, { offset: 1, color: hexA(c, 0) }]);
+function rngChips(id) { const el = $(id); el.innerHTML = [[12, '1年'], [36, '3年'], [60, '5年'], [0, '全部']].map(([v, l]) => `<button class="chip ${ST.rng === v ? 'on' : ''}" data-v="${v}">${l}</button>`).join(''); $$('button', el).forEach(b => b.onclick = () => { ST.rng = +b.dataset.v; refresh(); }); }
+
+/* ---------- 主繪製 ---------- */
+function refresh() {
+  save();
+  $$('#catSeg button').forEach(b => b.classList.toggle('on', b.dataset.c === ST.cat));
+  $$('#bn button').forEach(b => b.classList.toggle('on', b.dataset.t === ST.tab));
+  $$('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + ST.tab));
+  $('#btnArea').textContent = '📍 ' + areaName();
+  const A = AGG[ST.cat]; $('#hsub').textContent = A ? `${CATS[ST.cat].name}｜資料至 ${mLab(A.m1)}` : '';
+  try { ({ home: home, trend: trend, town: town, report: reportList, map: mapView })[ST.tab](); } catch (e) { console.error(e); }
+  setTimeout(() => Object.values(CH).forEach(c => c.resize()), 50);
+}
+function series(A, key, L, g) { return A[key][L].med[g]; }
+function home() {
+  const A = AGG[ST.cat], C = CATS[ST.cat]; if (!A) return; const [L, g] = lvl();
+  const W = A.win.p, WT = A.win.tp; const c12 = W.L12[L].cnt[g], c24 = W.P12[L].cnt[g], p12 = W.L12[L].med[g], p24 = W.P12[L].med[g];
+  const kp = (l, v, d, u, dl, col, note) => `<div class="kpi" style="--c:${col}"><div class="g"></div><div class="l">${l}</div><div class="v">${fmt(v, d)}<small>${u}</small></div><div class="d">${dl || ''}</div>${note ? `<div class="muted" style="font-size:11px">${note}</div>` : ''}</div>`;
+  const dl = (r) => Number.isFinite(r) ? `<span class="${r >= 0 ? 'up' : 'down'}">${r >= 0 ? '▲' : '▼'} ${pct(r)}</span> <span class="muted">年比</span>` : '<span class="muted">年比 –</span>';
+  const nN = W.L12.N.cnt[0], nP = W.P12.N.cnt[0]; let k4 = L === 'N' ? kp('近24月筆數', c12 + c24, 0, '筆', '<span class="muted">近12月＋前12月</span>', '#a78bfa') : kp('占全國交易量', nN ? c12 / nN * 100 : NaN, 1, '%', (nN && nP && c24) ? `<span class="muted">前一年 ${(c24 / nP * 100).toFixed(1)}%</span>` : '', '#a78bfa');
+  if (ST.cat === 'sale' && A.cancel) { const arr = L === 'N' ? A.cancel.N : A.cancel.C[L === 'C' ? g : META.towns[g][0]]; const n = arr.length; const s = (a, b) => arr.slice(Math.max(0, a), b).reduce((x, y) => x + y, 0); const x = s(n - 12, n), y = s(n - 24, n - 12);
+    k4 = kp(`近12月解約${L === 'T' ? '（縣市）' : ''}`, x, 0, '筆', dl(y ? x / y - 1 : NaN), '#fb7185'); }
+  $('#kpis').innerHTML = kp('近12月筆數', c12, 0, '筆', dl(c24 ? c12 / c24 - 1 : NaN), C.c, `資料至 ${mLab(A.m1)}`) + kp('近12月中位單價', p12, ST.cat === 'rent' ? 0 : 1, C.unit, dl(p24 ? p12 / p24 - 1 : NaN), '#7c8cff') + kp(ST.cat === 'rent' ? '近12月中位月租' : '近12月中位總價', WT.L12[L].med[g], 0, C.tu, dl(WT.P12[L].med[g] ? WT.L12[L].med[g] / WT.P12[L].med[g] - 1 : NaN), '#22d3ee') + k4;
+  // 走勢
+  rngChips('#rng'); const n = A.p[L].med[g].length; const from = ST.rng ? Math.max(0, n - ST.rng) : 0;
+  const labels = [], med = [], cnt = []; for (let m = from; m < n; m++) { labels.push(mLab(A.m0 + m)); med.push(A.p[L].med[g][m]); cnt.push(A.p[L].cnt[g][m]); }
+  $('#trSub').textContent = `${areaName()}｜月中位單價（${C.unit}）與筆數`;
+  const o = bo(); ch('cTrend').setOption(Object.assign(o, { legend: { ...o.legend }, grid: { left: 42, right: 36, top: 30, bottom: 26 }, xAxis: ax(o, { type: 'category', data: labels, splitLine: { show: false } }),
+    yAxis: [ax(o, { type: 'value', scale: true }), ax(o, { type: 'value', splitLine: { show: false } })],
+    series: [{ name: '中位單價', type: 'line', smooth: true, showSymbol: false, data: med, lineStyle: { width: 2.5, color: C.c }, itemStyle: { color: C.c }, areaStyle: { color: grad(C.c) }, z: 3 },
+      { name: '筆數', type: 'bar', yAxisIndex: 1, data: cnt, itemStyle: { color: hexA('#7c8cff', .3), borderRadius: [2, 2, 0, 0] } }] }), true);
+  // 洞察
+  const ins = []; const kids = L === 'N' ? META.cities.map((_, k) => ['C', k, META.cities[k][1]]) : META.towns.map((t, i) => ['T', i, t[1], t[0]]).filter(x => x[3] === (L === 'C' ? g : META.towns[g][0]));
+  const yo = kids.map(([l, i, nm]) => [nm, W.L12[l].med[i], W.P12[l].med[i], W.L12[l].cnt[i], W.P12[l].cnt[i]]).filter(r => r[3] >= 30 && r[4] >= 30).map(r => [r[0], r[1] / r[2] - 1, r[3]]);
+  ins.push(['📌', `${areaName()}近 12 個月中位單價 <b>${fmt(p12, ST.cat === 'rent' ? 0 : 1)} ${C.unit}</b>，較前一年 <b>${pct(p24 ? p12 / p24 - 1 : NaN)}</b>。`]);
+  if (c24) ins.push([c12 >= c24 ? '🔥' : '🧊', `交易 ${fmt(c12)} 筆，較前一年 <b>${pct(c12 / c24 - 1)}</b>。`]);
+  if (yo.length) { yo.sort((a, b) => b[1] - a[1]); ins.push(['🚀', `${L === 'N' ? '縣市' : '行政區'}漲幅最大：<b>${yo[0][0]}</b> ${pct(yo[0][1])}`]); if (yo.length > 1) ins.push(['📉', `漲幅最小：<b>${yo.at(-1)[0]}</b> ${pct(yo.at(-1)[1])}`]); yo.sort((a, b) => b[2] - a[2]); ins.push(['🏃', `最熱絡：<b>${yo[0][0]}</b>，近 12 個月 ${fmt(yo[0][2])} 筆`]); }
+  $('#ins').innerHTML = ins.map(([i, t]) => `<div class="ins"><span>${i}</span><div>${t}</div></div>`).join('');
+  // 型態、屋齡（行政區層級沿用縣市）
+  const cityI = L === 'N' ? -1 : L === 'C' ? g : META.towns[g][0]; const tl = cityI < 0 ? A.types.N : A.types.C[cityI]; const ag = cityI < 0 ? A.age.N : A.age.C[cityI];
+  $('#tySub').textContent = `近 12 個月｜${cityI < 0 ? '全國' : META.cities[cityI][1]}`; $('#agSub').textContent = `近 12 個月｜${cityI < 0 ? '全國' : META.cities[cityI][1]}`;
+  const o2 = bo(); ch('cType').setOption(Object.assign(o2, { tooltip: { ...o2.tooltip, trigger: 'item' }, legend: { show: false }, color: ['#7c8cff', '#22d3ee', '#ff6b8b', '#ffb547', '#2dd4bf', '#a78bfa', '#facc15', '#94a3b8'],
+    series: [{ type: 'pie', radius: ['40%', '68%'], itemStyle: { borderColor: cv('--card'), borderWidth: 2, borderRadius: 5 }, label: { color: cv('--muted'), fontSize: 10.5, formatter: '{b}\n{d}%' }, data: tl.map(([n, v]) => ({ name: n, value: v })) }] }), true);
+  const bl = ['新成屋', '1-5', '6-10', '11-20', '21-30', '31-40', '40+']; const o3 = bo();
+  ch('cAge').setOption(Object.assign(o3, { grid: { left: 40, right: 36, top: 30, bottom: 24 }, xAxis: ax(o3, { type: 'category', data: bl, splitLine: { show: false } }), yAxis: [ax(o3, { type: 'value' }), ax(o3, { type: 'value', splitLine: { show: false } })],
+    series: [{ name: '筆數', type: 'bar', yAxisIndex: 1, data: ag.cnt, itemStyle: { color: hexA('#22d3ee', .35), borderRadius: [4, 4, 0, 0] } }, { name: '中位單價', type: 'line', smooth: true, data: ag.med, lineStyle: { color: C.c, width: 2.5 }, itemStyle: { color: C.c } }] }), true);
+}
+function trend() {
+  const A = AGG[ST.cat], C = CATS[ST.cat]; if (!A) return; const [L, g] = lvl(); rngChips('#rng2');
+  const n = A.p.N.med[0].length; const from = ST.rng ? Math.max(0, n - ST.rng) : 0; const labels = []; for (let m = from; m < n; m++) labels.push(mLab(A.m0 + m));
+  const sets = [['全國', A.p.N.med[0], '#e8ecff']]; const cityI = L === 'N' ? -1 : L === 'C' ? g : META.towns[g][0];
+  if (cityI >= 0) sets.push([META.cities[cityI][1], A.p.C.med[cityI], '#7c8cff']); if (L === 'T') sets.push([META.towns[g][1], A.p.T.med[g], C.c]);
+  const o = bo(); ch('cCmp').setOption(Object.assign(o, { xAxis: ax(o, { type: 'category', data: labels, splitLine: { show: false } }), yAxis: ax(o, { type: 'value', scale: true }),
+    series: sets.map(([nm, arr, col]) => ({ name: nm, type: 'line', smooth: true, showSymbol: false, data: arr.slice(from), lineStyle: { width: 2.2, color: col }, itemStyle: { color: col } })) }), true);
+  const cur = A.p[L].med[g]; const yoy = []; for (let m = from; m < n; m++) yoy.push(m >= 12 && cur[m] && cur[m - 12] ? +((cur[m] / cur[m - 12] - 1) * 100).toFixed(1) : null);
+  const o2 = bo(); ch('cYoy').setOption(Object.assign(o2, { legend: { show: false }, tooltip: { ...o2.tooltip, valueFormatter: v => v == null ? '–' : v + '%' }, xAxis: ax(o2, { type: 'category', data: labels, splitLine: { show: false } }), yAxis: ax(o2, { type: 'value', axisLabel: { color: cv('--muted'), fontSize: 10, formatter: '{value}%' } }),
+    series: [{ type: 'bar', data: yoy.map(v => ({ value: v, itemStyle: { color: v >= 0 ? '#fb7185' : '#34d399', borderRadius: 2 } })) }] }), true);
+  const S = AGG.sale; $('#cancelCard').style.display = S && S.cancel ? '' : 'none';
+  if (S && S.cancel) { const arr = cityI < 0 ? S.cancel.N : S.cancel.C[cityI]; const sn = arr.length; const f2 = ST.rng ? Math.max(0, sn - ST.rng) : 0; const o3 = bo();
+    ch('cCan').setOption(Object.assign(o3, { legend: { show: false }, xAxis: ax(o3, { type: 'category', data: arr.slice(f2).map((_, k) => mLab(S.m0 + f2 + k)), splitLine: { show: false } }), yAxis: ax(o3, { type: 'value' }),
+      series: [{ name: `解約（${cityI < 0 ? '全國' : META.cities[cityI][1]}）`, type: 'bar', data: arr.slice(f2), itemStyle: { color: '#fb7185', borderRadius: [2, 2, 0, 0] } }] }), true); }
+}
+function spark(arr) { const v = arr.filter(Number.isFinite); if (v.length < 3) return ''; const mn = Math.min(...v), mx = Math.max(...v), w = 70, h = 24; const pts = []; arr.forEach((y, i) => { if (Number.isFinite(y)) pts.push(`${(i / (arr.length - 1) * w).toFixed(1)},${(h - 2 - (y - mn) / ((mx - mn) || 1) * (h - 4)).toFixed(1)}`); });
+  return `<svg width="${w}" height="${h}"><polyline fill="none" stroke="${v.at(-1) >= v[0] ? '#fb7185' : '#34d399'}" stroke-width="1.6" points="${pts.join(' ')}"/></svg>`; }
+function town() {
+  const A = AGG[ST.cat], C = CATS[ST.cat]; if (!A) return; const [L, g] = lvl(); const cityI = L === 'N' ? -1 : L === 'C' ? g : META.towns[g][0];
+  const W = A.win.p; const lv = cityI < 0 ? 'C' : 'T';
+  const ids = cityI < 0 ? META.cities.map((_, k) => k) : META.towns.map((t, i) => [t, i]).filter(([t]) => t[0] === cityI).map(([, i]) => i);
+  const nm = (i) => cityI < 0 ? META.cities[i][1] : META.towns[i][1];
+  const B = AGG.biz, R = AGG.rent; const canYield = B && R;
+  const sorts = [['p', '單價'], ['y', '漲幅'], ['n', '交易量']].concat(canYield ? [['yd', '租金報酬率']] : []);
+  if (!sorts.find(s => s[0] === ST.twSort)) ST.twSort = 'p';
+  $('#twSort').innerHTML = sorts.map(([k, l]) => `<button class="chip ${ST.twSort === k ? 'on' : ''}" data-k="${k}">${l}</button>`).join('');
+  $$('#twSort button').forEach(b => b.onclick = () => { ST.twSort = b.dataset.k; refresh(); });
+  const n = A.p[lv].med[0].length;
+  let rows = ids.map(i => ({ i, n: W.L12[lv].cnt[i], p: W.L12[lv].med[i], y: W.L12[lv].cnt[i] >= 10 && W.P12[lv].cnt[i] >= 10 ? W.L12[lv].med[i] / W.P12[lv].med[i] - 1 : NaN, sp: A.p[lv].med[i].slice(Math.max(0, n - 36)),
+    yd: canYield && B.win.p.L24[lv].cnt[i] >= 10 && R.win.p.L24[lv].cnt[i] >= 10 ? R.win.p.L24[lv].med[i] * 12 / (B.win.p.L24[lv].med[i] * 1e4) : NaN })).filter(r => r.n > 0);
+  const key = ST.twSort; rows.sort((a, b) => (Number.isFinite(b[key]) ? b[key] : -1e9) - (Number.isFinite(a[key]) ? a[key] : -1e9));
+  $('#twTitle').textContent = cityI < 0 ? '🏙️ 縣市排行' : `🏙️ ${META.cities[cityI][1]} 行政區排行`;
+  $('#twSub').textContent = `近 12 個月｜${C.name}｜點選可切換區域${canYield ? '｜報酬率＝租金×12÷房價（近24月）' : ''}`;
+  $('#twList').innerHTML = rows.map((r, k) => `<div class="it" data-i="${r.i}"><div class="rank">${k + 1}</div><div class="nm"><b>${nm(r.i)}</b><small>${fmt(r.n)} 筆${Number.isFinite(r.yd) ? `｜報酬率 ${(r.yd * 100).toFixed(2)}%` : ''}</small></div>${spark(r.sp)}<div class="vv"><b>${fmt(r.p, ST.cat === 'rent' ? 0 : 1)}</b><small class="${r.y >= 0 ? 'up' : 'down'}">${pct(r.y)}</small></div></div>`).join('') || '<div class="muted">無資料</div>';
+  $$('#twList .it').forEach(el => el.onclick = () => { const i = +el.dataset.i; if (cityI < 0) { ST.city = i; ST.town = -1; } else { ST.city = cityI; ST.town = i; } ST.tab = 'home'; refresh(); window.scrollTo(0, 0); });
+  // 近期建案
+  $('#remCard').style.display = REM ? '' : 'none';
+  if (REM) { const rows2 = REM.rows.filter(r => (cityI < 0 || r[1] === cityI) && (L !== 'T' || r[2] === g)).slice(0, 30);
+    $('#remSub').textContent = `${areaName()}｜依申報月份由新到舊，共 ${fmt(REM.rows.filter(r => (cityI < 0 || r[1] === cityI) && (L !== 'T' || r[2] === g)).length)} 案`;
+    const cc = (r) => META.cities[r[1]][0];
+    $('#remList').innerHTML = rows2.map(r => `<div class="it"><div class="nm"><b class="rw${cc(r)}">${esc(r[6]) || '（未命名）'}</b><small class="rw${cc(r)}">${META.towns[r[2]][1]}｜${esc(r[7])}<br>${esc(r[9])}</small></div><div class="vv"><b>${r[3] ? fmt(r[3]) + ' 戶' : '–'}</b><small class="muted">${mLab(r[0])}</small></div></div>`).join('') || '<div class="muted">無資料</div>'; }
+}
+
+/* ---------- 例行報告 ---------- */
+function reportList() {
+  if (!REP) return; $('#rpSub').textContent = `資料截止 ${mLab(REP.cut)}｜點選查看圖表與報表`;
+  const groups = {}; REP.list.forEach((r, k) => (groups[r.group] = groups[r.group] || []).push([r, k]));
+  $('#rpList').innerHTML = Object.entries(groups).map(([g, l]) => `<div class="gh">${g}</div>${l.map(([r, k]) => `<div class="rp" data-k="${k}"><b>${r.title}</b><span class="muted" style="font-size:12px">${r.unit || ''}</span></div>`).join('')}`).join('');
+  $$('#rpList .rp').forEach(el => el.onclick = () => { ST.rp = +el.dataset.k; openReport(); });
+}
+function openReport() {
+  const r = REP.list[ST.rp]; $('#rpT').textContent = `${r.title}`; $('#rpD').textContent = r.group + (r.unit ? `｜單位：${r.unit}` : ''); $('#shRp').style.display = 'block';
+  const body = $('#rpBody'); const isS = r.kind === 'series';
+  let h = `<div class="sub">${esc(r.desc || '')}</div>`;
+  if (isS || r.kind === 'band') h += `<div class="chips" style="margin:6px 0"><button class="chip ${ST.rpF === 'M' ? 'on' : ''}" data-f="M">月</button><button class="chip ${ST.rpF === 'Q' ? 'on' : ''}" data-f="Q">季</button>${isS && !r.noYoy ? `<span style="width:8px"></span><button class="chip ${ST.rpV === 'raw' ? 'on' : ''}" data-v="raw">原始值</button><button class="chip ${ST.rpV === 'yoy' ? 'on' : ''}" data-v="yoy">年增率</button>` : ''}</div>`;
+  if (isS) h += `<div class="chips" style="margin-bottom:6px">${REGIONS.map((n, k) => `<button class="chip ${ST.rpR.has(k) ? 'on' : ''}" data-r="${k}" style="${ST.rpR.has(k) ? `background:${RCOL[k]};color:#111` : ''}">${n}</button>`).join('')}</div>`;
+  if (r.kind === 'band') h += `<div class="chips" style="margin-bottom:6px">${REGIONS.slice(1).map((n, k) => `<button class="chip ${ST.bandReg === k + 1 ? 'on' : ''}" data-b="${k + 1}">${n}</button>`).join('')}</div>`;
+  if (r.kind === 'fp') h += `<div class="chips" style="margin-bottom:6px">${REGIONS.map((n, k) => `<button class="chip ${ST.fpReg === k ? 'on' : ''}" data-p="${k}">${n === '新竹' ? '新竹縣市' : n}</button>`).join('')}</div>`;
+  if (r.kind === 'town') h += `<div class="chips" style="margin-bottom:6px">${[[3, '近3個月'], [12, '近12個月'], [0, '全部']].map(([v, l]) => `<button class="chip ${ST.twWin === v ? 'on' : ''}" data-w="${v}">${l}</button>`).join('')}</div>`;
+  h += r.kind === 'fp' ? `<div style="overflow-x:auto"><div id="cRp" style="height:${120 + r.fp[0].cls.length * 30}px;width:${Math.max(360, r.fp[0].months.length * 22 + 120)}px"></div></div>` : `<div id="cRp" class="chart t"></div>`;
+  h += `<div id="rpTbl"></div>`;
+  if (r.steps) h += `<details><summary>🧹 清理程序（${fmt(r.steps[0][3])} → ${fmt(r.steps.at(-1)[4])} 筆）</summary><div class="tw"><table><tr><th>欄位</th><th>條件</th><th>保留/刪除</th><th>原始</th><th>清理後</th><th>刪除</th></tr>${r.steps.slice(1).map(s => `<tr><td>${s[0]}</td><td style="text-align:left">${s[1]}</td><td>${s[2]}</td><td>${fmt(s[3])}</td><td>${fmt(s[4])}</td><td>${fmt(s[5])}</td></tr>`).join('')}</table></div></details>`;
+  body.innerHTML = h;
+  $$('[data-f]', body).forEach(b => b.onclick = () => { ST.rpF = b.dataset.f; openReport(); });
+  $$('[data-v]', body).forEach(b => b.onclick = () => { ST.rpV = b.dataset.v; openReport(); });
+  $$('[data-r]', body).forEach(b => b.onclick = () => { const k = +b.dataset.r; ST.rpR.has(k) ? ST.rpR.delete(k) : ST.rpR.add(k); openReport(); });
+  $$('[data-b]', body).forEach(b => b.onclick = () => { ST.bandReg = +b.dataset.b; openReport(); });
+  $$('[data-p]', body).forEach(b => b.onclick = () => { ST.fpReg = +b.dataset.p; openReport(); });
+  $$('[data-w]', body).forEach(b => b.onclick = () => { ST.twWin = +b.dataset.w; openReport(); });
+  const o = bo(); const c = ch('cRp');
+  if (isS) {
+    const S = r[ST.rpF] || r.Q; const yoy = ST.rpV === 'yoy' && !r.noYoy; const labs = [...new Set(S.cols.map(x => x.label))]; const many = labs.length > 1;
+    const cols = S.cols.filter(x => ST.rpR.has(x.r)); const isCnt = !r.line && !yoy && r.unit !== '%' && !many;
+    c.setOption(Object.assign(o, { grid: { left: 44, right: isCnt ? 40 : 10, top: 34, bottom: 46 }, dataZoom: [{ type: 'inside', start: S.labels.length > 24 ? 100 - 2400 / S.labels.length : 0 }, { type: 'slider', height: 14, bottom: 6 }], xAxis: ax(o, { type: 'category', data: S.labels, splitLine: { show: false } }),
+      yAxis: [ax(o, { type: 'value', scale: !isCnt }), ...(isCnt ? [ax(o, { type: 'value', splitLine: { show: false } })] : [])],
+      series: cols.map(x => { const d = (yoy ? x.y : x.v); const nm = REGIONS[x.r] + (many ? '・' + x.label : ''); return x.r === 0 && isCnt && cols.length > 1 ? { name: nm, type: 'bar', yAxisIndex: 1, data: d, itemStyle: { color: hexA('#e8ecff', .22) } } : { name: nm, type: 'line', smooth: true, showSymbol: false, data: d, lineStyle: { width: x.r === 0 ? 2.6 : 1.8, color: RCOL[x.r], type: many && x.label !== labs[0] ? 'dashed' : 'solid' }, itemStyle: { color: RCOL[x.r] } }; }) }), true);
+    const dec = S.cols.some(x => x.v.some(v => v != null && v % 1)) ? 2 : 0; const show = (S2) => S2.labels.map((l, k) => `<tr><td>${l}</td>${S2.cols.map(x => `<td>${fmt(yoy ? x.y && x.y[k] : x.v[k], yoy ? 2 : dec)}</td>`).join('')}</tr>`).join('');
+    $('#rpTbl').innerHTML = `<div class="tw" style="max-height:50vh"><table><tr><th>${ST.rpF === 'M' ? '月' : '季'}</th>${S.cols.map(x => `<th>${REGIONS[x.r]}${many ? '<br>' + x.label : ''}</th>`).join('')}</tr>${show({ labels: S.labels.slice().reverse(), cols: S.cols.map(x => ({ v: x.v.slice().reverse(), y: x.y && x.y.slice().reverse() })) })}${r.Y ? `<tr class="sep"><td colspan="${1 + S.cols.length}"><b>${r.Y.label}</b></td></tr>${show(r.Y.cols ? { labels: r.Y.labels.slice().reverse(), cols: r.Y.cols.map(x => ({ v: x.v.slice().reverse(), y: x.y && x.y.slice().reverse() })) } : r.Y)}` : ''}</table></div><div class="muted" style="font-size:11px;margin-top:4px">${yoy ? '年增率（%）' : '原始值'}，新資料在上</div>`;
+  } else if (r.kind === 'band') {
+    const B = r.bands[ST.rpF][ST.bandReg - 1]; const PAL = ['#1e3a8a', '#2563eb', '#22d3ee', '#2dd4bf', '#a3e635', '#facc15', '#f97316', '#ef4444'];
+    c.setOption(Object.assign(o, { grid: { left: 36, right: 10, top: 50, bottom: 46 }, legend: { ...o.legend, top: 0 }, dataZoom: [{ type: 'inside', start: B.keys.length > 24 ? 100 - 2400 / B.keys.length : 0 }, { type: 'slider', height: 14, bottom: 6 }], xAxis: ax(o, { type: 'category', data: B.keys }), yAxis: ax(o, { type: 'value', max: 100, axisLabel: { color: cv('--muted'), fontSize: 10, formatter: '{value}%' } }),
+      series: B.labels.map((l, k) => ({ name: l, type: 'bar', stack: 'a', itemStyle: { color: PAL[Math.round(k * 7 / Math.max(1, B.labels.length - 1))] }, data: B.rows.map(row => { const t = row.reduce((a, b2) => a + b2, 0); return t ? +(row[k] / t * 100).toFixed(1) : 0; }) })) }), true);
+    $('#rpTbl').innerHTML = `<div class="tw" style="max-height:50vh"><table><tr><th>期間</th>${B.labels.map(l => `<th>${l}</th>`).join('')}</tr>${B.keys.map((k2, j) => [k2, j]).reverse().map(([k2, j]) => `<tr><td>${k2}</td>${B.rows[j].map(v => `<td>${fmt(v)}</td>`).join('')}</tr>`).join('')}</table></div>`;
+  } else if (r.kind === 'dur') {
+    const regs = [...ST.rpR].sort((a, b) => a - b).length ? REGIONS.map((_, k) => k) : [0]; const T = r.dur.tab; const cols2 = ['#22d3ee', '#2dd4bf', '#a3e635', '#facc15', '#fb923c', '#f43f5e', '#a855f7'];
+    c.setOption(Object.assign(o, { tooltip: { ...o.tooltip, valueFormatter: v => v + '%' }, legend: { ...o.legend }, grid: { left: 54, right: 10, top: 50, bottom: 20 }, xAxis: ax(o, { type: 'value', max: 100 }), yAxis: ax(o, { type: 'category', inverse: true, data: regs.map(k => REGIONS[k]) }),
+      series: r.dur.labels.map((l, k) => ({ name: l, type: 'bar', stack: 'a', itemStyle: { color: cols2[k] }, data: regs.map(rg => { const t = T.reduce((s, row) => s + row[rg], 0); return t ? +(T[k][rg] / t * 100).toFixed(1) : 0; }) })) }), true);
+    $('#rpTbl').innerHTML = `<div class="tw"><table><tr><th>存續期間</th>${REGIONS.map(n => `<th>${n}</th>`).join('')}</tr>${r.dur.labels.map((l, k) => `<tr><td>${l}</td>${T[k].map(v => `<td>${fmt(v)}</td>`).join('')}</tr>`).join('')}</table></div>`;
+  } else if (r.kind === 'fp') {
+    const D = r.fp[ST.fpReg]; const pieces = [{ value: 0, color: '#1f2847', label: '0' }, { min: 1, max: 50, color: '#fde68a' }, { min: 51, max: 100, color: '#fbbf24' }, { min: 101, max: 130, color: '#f97316' }, { min: 131, max: 160, color: '#ef4444' }, { min: 161, color: '#991b1b' }];
+    c.setOption(Object.assign(o, { tooltip: { ...o.tooltip, trigger: 'item', formatter: p => `${D.cls[p.value[1]][1]}<br>${D.months[p.value[0]]} 解約：${p.value[2]} 筆` }, grid: { left: 110, right: 10, top: 36, bottom: 36 }, xAxis: ax(o, { type: 'category', data: D.months.map(m => m.slice(2)), axisLabel: { color: cv('--muted'), fontSize: 9, rotate: 60 } }),
+      yAxis: ax(o, { type: 'category', inverse: true, data: D.cls.map(x => x[1]), axisLabel: { color: cv('--muted'), fontSize: 10 } }), visualMap: { type: 'piecewise', pieces, orient: 'horizontal', top: 0, left: 0, itemWidth: 10, itemHeight: 8, textStyle: { color: cv('--muted'), fontSize: 9 } },
+      series: [{ type: 'heatmap', data: D.grid.flatMap((row, k) => row.map((v, j) => [j, k, v])), itemStyle: { borderColor: cv('--card'), borderWidth: 1 } }] }), true);
+    const tot = D.months.map((_, j) => D.grid.reduce((s, row) => s + row[j], 0));
+    $('#rpTbl').innerHTML = `<div class="tw"><table><tr><th>交易期間</th><th>合計</th><th>占比</th></tr>${D.cls.map((x, k) => { const s = D.grid[k].reduce((a, b2) => a + b2, 0); const all = tot.reduce((a, b2) => a + b2, 0); return `<tr><td>${x[0]} ${x[1]}</td><td>${fmt(s)}</td><td>${all ? (s / all * 100).toFixed(1) + '%' : '–'}</td></tr>`; }).join('')}</table></div>`;
+  } else if (r.kind === 'town') {
+    const rows = r.town[ST.twWin] || []; const top = rows.slice(0, 15);
+    c.setOption(Object.assign(o, { legend: { show: false }, grid: { left: 90, right: 30, top: 10, bottom: 20 }, xAxis: ax(o, { type: 'value' }), yAxis: ax(o, { type: 'category', inverse: true, data: top.map(x => META.cities[META.towns[x[0]][0]][1].slice(0, 2) + META.towns[x[0]][1]) }),
+      series: [{ type: 'bar', data: top.map(x => x[1]), itemStyle: { color: '#fb7185', borderRadius: [0, 4, 4, 0] }, label: { show: true, position: 'right', color: cv('--muted'), fontSize: 10 } }] }), true);
+    $('#rpTbl').innerHTML = `<div class="list">${rows.map((x, k) => `<div class="it"><div class="rank">${k + 1}</div><div class="nm"><b>${META.towns[x[0]][1]}</b><small>${META.cities[META.towns[x[0]][0]][1]}</small></div><div class="vv"><b>${fmt(x[1])} 筆</b><small class="muted">${fmt(x[2], 2)} 億</small></div></div>`).join('')}</div>`;
+  }
+}
+
+/* ---------- 地圖 ---------- */
+let MAP = null, LAYER = null;
+async function mapView() {
+  const mm = $('#mapMode'); mm.innerHTML = [['price', '🎨 單價'], ['heat', '🔥 熱度'], ['remark', '🏗️ 建案']].filter(x => x[0] !== 'remark' || REM).map(([k, l]) => `<button class="chip ${ST.map === k ? 'on' : ''}" data-m="${k}">${l}</button>`).join('');
+  $$('button', mm).forEach(b => b.onclick = () => { ST.map = b.dataset.m; refresh(); });
+  if (!window.L) { $('#map').innerHTML = '<div class="loading">地圖元件未載入</div>'; return; }
+  if (!MAP) { MAP = L.map('map', { preferCanvas: true, zoomControl: false, trackResize: false }).setView([23.7, 120.95], 7);
+    const t = (l) => L.tileLayer(`https://wmts.nlsc.gov.tw/wmts/${l}/default/GoogleMapsCompatible/{z}/{y}/{x}`, { maxZoom: 19, attribution: '© 國土測繪中心' });
+    const base = { '電子地圖': t('EMAP'), '灰階地圖': t('EMAP01'), '正射影像': t('PHOTO2') }; base['灰階地圖'].addTo(MAP); L.control.layers(base, {}, { position: 'topright' }).addTo(MAP);
+    MAP.lg = L.control({ position: 'bottomleft' }); MAP.lg.onAdd = () => { const d = L.DomUtil.create('div', 'lg'); d.id = 'lg'; return d; }; MAP.lg.addTo(MAP); }
+  setTimeout(() => MAP.invalidateSize(), 60);
+  if (LAYER) { MAP.removeLayer(LAYER); LAYER = null; }
+  const [Lv, g] = lvl(); const cityI = Lv === 'N' ? -1 : Lv === 'C' ? g : META.towns[g][0];
+  const inArea = (townI) => cityI < 0 || (META.towns[townI] && META.towns[townI][0] === cityI && (Lv !== 'T' || townI === g));
+  if (ST.map === 'remark') { const grp = L.layerGroup(); let k = 0;
+    for (const r of REM.rows) { if (!(r[4] > 20) || !inArea(r[2])) continue; const h = r[3] || 10; L.circleMarker([r[4], r[5]], { radius: Math.max(4, Math.sqrt(h)), color: '#a78bfa', weight: 1, fillOpacity: .45 }).bindPopup(`<b class="rw${META.cities[r[1]][0]}">${esc(r[6])}</b><br>${esc(r[7])}<br>${h} 戶｜${mLab(r[0])}`).addTo(grp); k++; }
+    LAYER = grp.addTo(MAP); $('#lg').innerHTML = `🏗️ 建案 ${fmt(k)} 案`; fit(); return; }
+  if (!MAPD[ST.cat]) { $('#lg').textContent = '載入地圖資料…'; try { MAPD[ST.cat] = await getJSON(`data/map_${ST.cat}.json`); } catch (e) { $('#lg').textContent = '沒有地圖資料'; return; } }
+  const D = MAPD[ST.cat]; const pts = D.pts.filter(p => inArea(p[4]));
+  if (ST.map === 'heat' && L.heatLayer) { LAYER = L.heatLayer(pts.map(p => [p[0], p[1], 1]), { radius: 13, blur: 16, minOpacity: .3, gradient: { .2: '#2563eb', .4: '#22d3ee', .6: '#a3e635', .8: '#facc15', 1: '#ef4444' } }).addTo(MAP); $('#lg').innerHTML = `🔥 近24月 ${fmt(pts.length)} 點<div class="lgbar"></div>`; fit(pts); return; }
+  const vals = pts.map(p => p[2]).sort((a, b) => a - b); const q05 = vals[Math.floor(vals.length * .05)] || 0, q95 = vals[Math.floor(vals.length * .95)] || 1; const cols = ['#2563eb', '#22d3ee', '#a3e635', '#facc15', '#f97316', '#ef4444'];
+  const grp = L.layerGroup(); const rd = L.canvas({ padding: .5 });
+  for (const p of pts) { const t = Math.max(0, Math.min(.999, (p[2] - q05) / ((q95 - q05) || 1))); L.circleMarker([p[0], p[1]], { renderer: rd, radius: 3.5, weight: 0, fillColor: cols[Math.floor(t * 6)], fillOpacity: .85 }).bindPopup(`${META.towns[p[4]] ? META.towns[p[4]][1] : ''}｜${mLab(p[3])}<br><b>${fmt(p[2], ST.cat === 'rent' ? 0 : 1)}</b> ${CATS[ST.cat].unit}`).addTo(grp); }
+  LAYER = grp.addTo(MAP); $('#lg').innerHTML = `🎨 ${CATS[ST.cat].name}單價（${CATS[ST.cat].unit}）<div class="lgbar"></div><div style="display:flex;justify-content:space-between"><span>${fmt(q05, 1)}</span><span>${fmt(q95, 1)}</span></div><span class="muted">近24月抽樣 ${fmt(pts.length)} 點</span>`; fit(pts);
+  function fit(p) { const [Lv2] = lvl(); if (Lv2 === 'N') { MAP.setView([23.7, 120.95], 7); return; } const arr = (p || []).slice(0, 3000).map(x => [x[0], x[1]]); if (arr.length) MAP.fitBounds(arr, { padding: [20, 20], maxZoom: 15 }); }
+}
+boot();
+</script>
+</body>
+</html>
