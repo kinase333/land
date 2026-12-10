@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f5f3ee">
+<meta name="theme-color" content="#f2f4f7">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="不動產分析">
-<meta name="version" content="行動版 v1.2">
+<meta name="version" content="行動版 v1.3">
 <title>不動產分析儀表板（行動版）</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
@@ -16,65 +16,67 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.heat/0.2.0/leaflet-heat.js"></script>
 <style>
-:root{--bg:#f5f3ee;--card:#ffffff;--card2:#efece5;--line:#e2ded5;--text:#191919;--muted:#6b675f;--accent:#1b4f8f;--accent2:#1b4f8f;--up:#b42324;--down:#006c10;--warn:#b7791f;--red:#dc3c3d;--green:#0aac23;
+:root{--bg:#f2f4f7;--card:#ffffff;--card2:#eaedf2;--line:#d9dee6;--text:#1b2430;--muted:#566173;--ink:#12305a;--gold:#a8842c;--accent:#12305a;--accent2:#12305a;--up:#b3261e;--down:#1e7046;--warn:#9a5b00;--red:#c8372d;--green:#23864f;
   --biz:#e2526f;--rent:#d97706;--sale:#0f9f8a;--remark:#6a4ce2;--font:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;--serif:"Noto Serif TC","Songti TC",serif;--safeb:env(safe-area-inset-bottom,0px);--safet:env(safe-area-inset-top,0px)}
-:root[data-theme=dark]{--bg:#111110;--card:#191919;--card2:#232321;--line:#2e2d2a;--text:#efefef;--muted:#9c9890;--accent:#8fb8ee;--accent2:#8fb8ee;--up:#ff9a9a;--down:#6fdc7f;--red:#eb6263;--green:#0aac23}
+:root[data-theme=dark]{--bg:#0f141b;--card:#161d27;--card2:#1e2733;--line:#2b3644;--text:#e8edf3;--muted:#9aa6b6;--ink:#c9d8ef;--gold:#d2b26a;--accent:#8fb3e8;--accent2:#8fb3e8;--up:#ff9d94;--down:#7fd6a2;--red:#e5675d;--green:#3fae6e}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);font-size:15px}
+html{font-size:var(--fs,16px)}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font)}
+body{font-size:1rem;line-height:1.6}
 body{padding-bottom:calc(68px + var(--safeb));overscroll-behavior-y:contain}
-button,select,input{font-family:inherit;color:var(--text);font-size:14px}
+button,select,input{font-family:inherit;color:var(--text);font-size:0.9333rem}
 /* header */
 header{position:sticky;top:0;z-index:1500;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(14px);padding:calc(10px + var(--safet)) 14px 8px;border-bottom:1px solid var(--line)}
 .h1{display:flex;align-items:center;gap:10px}
 .logo{width:30px;height:30px;border-radius:8px;background:var(--accent);flex:none;position:relative}.logo::after{content:"";position:absolute;left:7px;top:7px;width:16px;height:16px;background:var(--card);clip-path:polygon(50% 0,100% 40%,100% 100%,62% 100%,62% 62%,38% 62%,38% 100%,0 100%,0 40%)}
-.logo span{width:24px;height:24px;border-radius:7px;background:var(--bg);display:grid;place-items:center;font-size:13px}
-.ttl{flex:1;min-width:0}.ttl b{font-size:16px;font-family:var(--serif)}.ttl small{display:block;color:var(--muted);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ib{background:var(--card2);border:1px solid var(--line);border-radius:10px;width:36px;height:36px;display:grid;place-items:center;font-size:16px}
+.logo span{width:24px;height:24px;border-radius:7px;background:var(--bg);display:grid;place-items:center;font-size:0.8667rem}
+.ttl{flex:1;min-width:0}.ttl b{font-size:1.0667rem;font-family:var(--serif)}.ttl small{display:block;color:var(--muted);font-size:0.7667rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{background:var(--card2);border:1px solid var(--line);border-radius:10px;width:36px;height:36px;display:grid;place-items:center;font-size:1.0667rem}
 .bar2{display:flex;gap:8px;margin-top:8px;align-items:center}
 .seg{display:flex;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:3px;flex:none}
-.seg button{border:none;background:none;padding:6px 10px;border-radius:9px;color:var(--muted);font-size:13.5px}
+.seg button{border:none;background:none;padding:6px 10px;border-radius:9px;color:var(--muted);font-size:0.9rem}
 .seg button.on{background:var(--c,var(--accent));color:#fff}
 .seg button:disabled{opacity:.3}
 .area{flex:1;min-width:0;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:7px 10px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .area::after{content:" ▾";color:var(--muted)}
-#demo{display:none;background:#b7791f;color:#fff;font-size:12px;text-align:center;padding:4px}
+#demo{display:none;background:#b7791f;color:#fff;font-size:0.8rem;text-align:center;padding:4px}
 main{padding:12px 12px 20px}
-.vbig{display:flex;gap:18px;align-items:baseline;margin:4px 0}.vbig span{font-size:46px;font-weight:800;line-height:1}.vbig small{font-size:15px;font-weight:600;margin-left:3px}
+.vbig{display:flex;gap:18px;align-items:baseline;margin:4px 0}.vbig span{font-size:3.0667rem;font-weight:800;line-height:1}.vbig small{font-size:1.0rem;font-weight:600;margin-left:3px}
 .vbig .r{color:var(--up)}.vbig .g{color:var(--down)}
-.say{font-family:var(--serif);font-size:17px;line-height:1.55;margin:8px 0}
+.say{font-family:var(--serif);font-size:1.1333rem;line-height:1.55;margin:8px 0}
 .bulb{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}.bulb.r{background:var(--red)}.bulb.g{background:var(--green)}.bulb.n{background:var(--line)}
 details.lamp{border-bottom:1px solid var(--line);padding:9px 2px}details.lamp:last-child{border:none}
 details.lamp summary{list-style:none;display:flex;align-items:center;gap:8px;cursor:pointer}details.lamp summary::-webkit-details-marker{display:none}
-details.lamp summary b{flex:1;font-size:14px}details.lamp summary small{color:var(--muted);font-size:11px}
-details.lamp .dt{font-size:13px;line-height:1.65;color:var(--text);padding:6px 0 2px 18px}details.lamp .dt div{padding:1px 0}
-.hg{border-collapse:separate;border-spacing:2px;font-size:10.5px;width:100%}.hg td,.hg th{text-align:center;padding:0}.hg th{color:var(--muted);font-weight:500}
-.hg td.l{text-align:left;font-size:11px;white-space:nowrap;padding-right:4px}.hc{height:20px;border-radius:4px}.hc.r{background:var(--red)}.hc.g{background:var(--green)}.hc.n{background:var(--card2)}
-.pts{margin:0;padding-left:20px;font-size:14px;line-height:1.65}.pts li{margin:6px 0}
+details.lamp summary b{flex:1;font-size:0.9333rem}details.lamp summary small{color:var(--muted);font-size:0.7333rem}
+details.lamp .dt{font-size:0.8667rem;line-height:1.65;color:var(--text);padding:6px 0 2px 18px}details.lamp .dt div{padding:1px 0}
+.hg{border-collapse:separate;border-spacing:2px;font-size:0.7rem;width:100%}.hg td,.hg th{text-align:center;padding:0}.hg th{color:var(--muted);font-weight:500}
+.hg td.l{text-align:left;font-size:0.7333rem;white-space:nowrap;padding-right:4px}.hc{height:20px;border-radius:4px}.hc.r{background:var(--red)}.hc.g{background:var(--green)}.hc.n{background:var(--card2)}
+.pts{margin:0;padding-left:20px;font-size:0.9333rem;line-height:1.65}.pts li{margin:6px 0}
 .wave{border-left:4px solid var(--line);padding:4px 10px;margin:10px 0}.wave.tight{border-color:var(--red)}.wave.ease{border-color:var(--green)}
-.wave b{font-size:14px}.wave ul{margin:4px 0 0;padding-left:18px;font-size:13px}
+.wave b{font-size:0.9333rem}.wave ul{margin:4px 0 0;padding-left:18px;font-size:0.8667rem}
 .view{display:none}.view.on{display:block;animation:f .25s}
 @keyframes f{from{opacity:0;transform:translateY(4px)}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
-.card h3{margin:0 0 2px;font-size:15px}
-.sub{color:var(--muted);font-size:12px;margin-bottom:8px}
+.card h3{margin:0 0 2px;font-size:1.0rem}
+.sub{color:var(--muted);font-size:0.8rem;margin-bottom:8px}
 .kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;position:relative;overflow:hidden}
-.kpi .l{color:var(--muted);font-size:12px}.kpi .v{font-size:22px;font-weight:700;margin:4px 0 2px;font-variant-numeric:tabular-nums}.kpi .v small{font-size:11px;color:var(--muted);font-weight:400;margin-left:2px}
-.kpi .d{font-size:12px}.kpi .g{position:absolute;right:-24px;top:-24px;width:80px;height:80px;border-radius:50%;background:var(--c);opacity:.2;filter:blur(14px)}
+.kpi .l{color:var(--muted);font-size:0.8rem}.kpi .v{font-size:1.4667rem;font-weight:700;margin:4px 0 2px;font-variant-numeric:tabular-nums}.kpi .v small{font-size:0.7333rem;color:var(--muted);font-weight:400;margin-left:2px}
+.kpi .d{font-size:0.8rem}.kpi .g{position:absolute;right:-24px;top:-24px;width:80px;height:80px;border-radius:50%;background:var(--c);opacity:.2;filter:blur(14px)}
 .up{color:var(--up)}.down{color:var(--down)}.muted{color:var(--muted)}
 .chart{width:100%;height:260px}.chart.t{height:320px}.chart.s{height:220px}
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
-.chip{flex:none;border:1px solid var(--line);background:var(--card2);border-radius:999px;padding:5px 11px;font-size:12.5px;color:var(--muted)}
+.chip{flex:none;border:1px solid var(--line);background:var(--card2);border-radius:999px;padding:5px 11px;font-size:0.8333rem;color:var(--muted)}
 .chip.on{color:#fff;background:var(--accent);border-color:transparent}
-.ins{display:flex;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:13.5px;line-height:1.5}.ins:last-child{border:none}.ins b{color:var(--accent2)}
+.ins{display:flex;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:0.9rem;line-height:1.5}.ins:last-child{border:none}.ins b{color:var(--accent2)}
 .list .it{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line)}.list .it:last-child{border:none}
-.it .nm{flex:1;min-width:0}.it .nm b{display:block;font-size:14.5px}.it .nm small{color:var(--muted);font-size:12px}
+.it .nm{flex:1;min-width:0}.it .nm b{display:block;font-size:0.9667rem}.it .nm small{color:var(--muted);font-size:0.8rem}
 .it .vv{text-align:right;font-variant-numeric:tabular-nums}.it .vv b{display:block}
-.rank{width:22px;color:var(--muted);font-size:12px;text-align:center}
+.rank{width:22px;color:var(--muted);font-size:0.8rem;text-align:center}
 nav#bn{position:fixed;left:0;right:0;bottom:0;z-index:2000;display:flex;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding-bottom:var(--safeb)}
-nav#bn button{flex:1;border:none;background:none;padding:8px 0 7px;color:var(--muted);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav#bn button{flex:1;border:none;background:none;padding:8px 0 7px;color:var(--muted);font-size:0.7333rem;display:flex;flex-direction:column;align-items:center;gap:2px}
 nav#bn button i.nb{width:6px;height:6px;border-radius:50%;background:transparent;margin-bottom:3px}
-nav#bn button.on{color:var(--text)}nav#bn button.on i.nb{background:var(--accent)}nav#bn button{font-size:12px!important;padding:12px 0 10px!important}
+nav#bn button.on{color:var(--text)}nav#bn button.on i.nb{background:var(--accent)}nav#bn button{font-size:0.8rem!important;padding:12px 0 10px!important}
 /* sheets */
 .sheet{position:fixed;inset:0;z-index:3000;display:none}
 .sheet .bd{position:absolute;inset:0;background:rgba(0,0,0,.5)}
@@ -83,12 +85,12 @@ nav#bn button.on{color:var(--text)}nav#bn button.on i.nb{background:var(--accent
 @keyframes up{from{transform:translateY(30px);opacity:.5}}
 .grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 10px}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.grid3 button{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 4px;font-size:14px}
+.grid3 button{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 4px;font-size:0.9333rem}
 .grid3 button.on{background:var(--accent);color:#fff;border-color:transparent}
-.gh{color:var(--muted);font-size:12px;margin:12px 2px 6px}
-.rp{display:flex;align-items:center;gap:10px;padding:12px 4px;border-bottom:1px solid var(--line)}.rp b{flex:1}.rp::after{content:"›";color:var(--muted);font-size:20px}
+.gh{color:var(--muted);font-size:0.8rem;margin:12px 2px 6px}
+.rp{display:flex;align-items:center;gap:10px;padding:12px 4px;border-bottom:1px solid var(--line)}.rp b{flex:1}.rp::after{content:"›";color:var(--muted);font-size:1.3333rem}
 .tw{overflow-x:auto;margin-top:8px;border-radius:10px;border:1px solid var(--line)}
-table{border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums;min-width:100%}
+table{border-collapse:collapse;font-size:0.8rem;font-variant-numeric:tabular-nums;min-width:100%}
 th,td{padding:6px 7px;border-bottom:1px solid var(--line);white-space:nowrap;text-align:right}
 th{background:var(--card2);color:var(--muted);font-weight:500;position:sticky;top:0}
 td:first-child,th:first-child{text-align:left;position:sticky;left:0;background:var(--card);z-index:1}
@@ -96,20 +98,77 @@ th:first-child{background:var(--card2);z-index:2}
 tr.sep td{background:var(--card2)}
 #map{position:relative;z-index:0;isolation:isolate;height:calc(100dvh - 250px - var(--safeb));min-height:320px;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
 .leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--card);color:var(--text)}
-.lg{background:var(--card);color:var(--text);border-radius:10px;padding:6px 9px;font-size:11.5px;border:1px solid var(--line)}
+.lg{background:var(--card);color:var(--text);border-radius:10px;padding:6px 9px;font-size:0.7667rem;border:1px solid var(--line)}
 .lgbar{height:8px;width:140px;border-radius:4px;background:linear-gradient(90deg,#2563eb,#22d3ee,#a3e635,#facc15,#f97316,#ef4444)}
-.badge{display:inline-block;padding:1px 7px;border-radius:999px;font-size:11px}
+.badge{display:inline-block;padding:1px 7px;border-radius:999px;font-size:0.7333rem}
 .loading{display:grid;place-items:center;height:70vh;color:var(--muted);text-align:center;line-height:1.8}
 .spin{width:38px;height:38px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--accent);animation:sp 1s linear infinite;margin:0 auto 10px}
 @keyframes sp{to{transform:rotate(360deg)}}
-.btn{background:var(--accent);color:#fff;border:none;border-radius:12px;padding:10px 14px;font-size:14px}
-details summary{color:var(--muted);font-size:12.5px;padding:6px 0}
+.btn{background:var(--accent);color:#fff;border:none;border-radius:12px;padding:10px 14px;font-size:0.9333rem}
+details summary{color:var(--muted);font-size:0.8333rem;padding:6px 0}
+
+/* ===== v1.3 閱讀性重設計 ===== */
+header{padding:calc(.6rem + var(--safet)) 1rem .55rem}
+.ttl b{font-size:1.08rem;letter-spacing:.02em;color:var(--ink)}
+.ttl small{font-size:.8rem}
+.hbs{display:flex;gap:.35rem;flex:none}
+.hb{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;height:2.15rem;min-width:2.15rem;padding:0 .7rem;font-size:.86rem;font-weight:600}
+.hb:active{background:var(--card2)}
+main{padding:.9rem .85rem 1.4rem;max-width:44rem;margin:0 auto}
+.card{border-radius:14px;padding:1.05rem 1rem 1rem;margin-bottom:.85rem;box-shadow:none}
+.card h3{font-size:1.06rem;margin:0 0 .2rem;color:var(--text)}
+.sub{font-size:.84rem;line-height:1.55;margin-bottom:.6rem}
+/* 結論先行 */
+.brief{padding:1.1rem 1rem 1.05rem;margin:0 0 .85rem;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:4px 14px 14px 4px}
+.brief .meta{font-size:.8rem;color:var(--muted);margin-bottom:.45rem}
+.brief .lead{font-family:var(--serif);font-size:1.3rem;line-height:1.72;color:var(--ink);font-weight:600;letter-spacing:.01em}
+.brief .lead b{font-weight:800}
+.brief .lead .up{color:var(--up)}.brief .lead .down{color:var(--down)}
+.brief .more{font-size:.92rem;line-height:1.75;color:var(--text);margin-top:.55rem}
+/* 指標數字 */
+.kpis{gap:.6rem}
+.kpi{border-radius:12px;padding:.8rem .85rem}
+.kpi .g{display:none}
+.kpi .l{font-size:.84rem}
+.kpi .v{font-size:1.55rem;color:var(--ink);letter-spacing:-.01em}
+.kpi .v small{font-size:.78rem}
+.kpi .d{font-size:.84rem}
+.vbig span{font-size:2.6rem}.vbig small{font-size:.95rem}
+details.lamp summary b{font-size:.98rem}
+details.lamp summary small{display:none}
+details.lamp .dt{font-size:.9rem;line-height:1.75}
+details.lamp .why{color:var(--muted);font-size:.8rem;display:block;font-weight:400}
+.ins{font-size:.95rem;line-height:1.7}
+.chart{height:15.5rem}.chart.t{height:17rem}.chart.s{height:13rem}
+.chip{font-size:.84rem;padding:.3rem .8rem}
+nav#bn button{font-size:.8rem!important}
+.list .it .nm b{font-size:1rem}
+/* 字級、分享 */
+.fsz{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin:.6rem 0 1rem}
+.fsz button{border:1px solid var(--line);background:var(--card2);border-radius:12px;padding:.7rem .2rem;color:var(--text)}
+.fsz button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.fsz button span{display:block;font-family:var(--serif);font-weight:700}
+.fsprev{font-family:var(--serif);color:var(--ink);line-height:1.7;padding:.7rem .8rem;border:1px dashed var(--line);border-radius:10px}
+.qr{display:grid;place-items:center;margin:.6rem auto .4rem;width:min(68vw,15rem);background:#fff;padding:.7rem;border-radius:12px;border:1px solid var(--line)}
+.qr svg{width:100%;height:auto;display:block}
+.url{font-size:.78rem;color:var(--muted);word-break:break-all;text-align:center;margin:.2rem 0 .8rem}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.btn2{border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:12px;padding:.7rem;font-weight:600;font-size:.95rem}
+.btn{font-size:.95rem}
+.shh{font-family:var(--serif);font-size:1.15rem;color:var(--ink);margin:.2rem 0 .1rem}
+/* 介面框架固定大小，僅閱讀內容隨字級放大 */
+header .ttl b{font-size:17px}header .ttl small{font-size:12.5px}
+.hb{font-size:13px;height:34px;min-width:34px;padding:0 11px}
+.seg button{font-size:14px}.area{font-size:14px}
+nav#bn button{font-size:12.5px!important}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(10.5rem,1fr))}
+@media (prefers-reduced-motion:reduce){.view.on{animation:none}.sheet .pn{animation:none}}
 </style>
 </head>
 <body>
 <div id="demo">目前顯示示範資料（隨機產生，僅供功能展示）</div>
 <header>
-  <div class="h1"><div class="logo"></div><div class="ttl"><b>不動產分析儀表板</b><small id="hsub">載入中…</small></div><button class="ib" id="btnInfo" aria-label="資料說明">ⓘ</button></div>
+  <div class="h1"><div class="logo"></div><div class="ttl"><b>不動產分析儀表板</b><small id="hsub">載入中…</small></div><div class="hbs"><button class="hb" id="btnFs" aria-label="調整字級">Aa</button><button class="hb" id="btnShare">分享</button><button class="hb" id="btnInfo" aria-label="資料說明">說明</button></div></div>
   <div class="bar2" id="bar2"><div class="seg" id="catSeg"></div><button class="area" id="btnArea">全國</button></div>
 </header>
 <main>
@@ -127,18 +186,22 @@ details summary{color:var(--muted);font-size:12.5px;padding:6px 0}
     <div class="card"><h3>選擇性信用管制措施沿革</h3><div class="sub">依時間逆序列示各波調整之貸款條件</div><div id="monWaves"></div></div>
   </section>
   <section class="view" id="v-home">
+    <div class="brief" id="bHome"></div>
     <div class="kpis" id="kpis"></div>
-    <div class="card"><h3>價量走勢</h3><div class="sub" id="trSub"></div><div class="chips" id="rng"></div><div id="cTrend" class="chart t"></div></div>
+    <div class="card"><h3>單價走勢</h3><div class="sub" id="trSub"></div><div class="chips" id="rng"></div><div id="cTrend" class="chart"></div></div>
+    <div class="card"><h3>交易筆數</h3><div class="sub" id="volSub"></div><div id="cVol" class="chart s"></div></div>
     <div class="card"><h3>市場觀察</h3><div id="ins"></div></div>
     <div class="card"><h3>建物型態</h3><div class="sub" id="tySub"></div><div id="cType" class="chart s"></div></div>
-    <div class="card"><h3>屋齡與單價</h3><div class="sub" id="agSub"></div><div id="cAge" class="chart s"></div></div>
+    <div class="card"><h3>屋齡與中位單價</h3><div class="sub" id="agSub"></div><div id="cAge" class="chart s"></div></div>
   </section>
   <section class="view" id="v-trend">
+    <div class="brief" id="bTrend"></div>
     <div class="card"><h3>區域比較</h3><div class="sub">目前區域 vs 所屬縣市 vs 全國（月中位單價）</div><div class="chips" id="rng2"></div><div id="cCmp" class="chart t"></div></div>
     <div class="card"><h3>單價年增率</h3><div class="sub">月中位單價較去年同月</div><div id="cYoy" class="chart"></div></div>
     <div class="card" id="cancelCard"><h3>預售屋解約</h3><div class="sub">依解約月份</div><div id="cCan" class="chart"></div></div>
   </section>
   <section class="view" id="v-town">
+    <div class="brief" id="bTown"></div>
     <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h3 id="twTitle">行政區排行</h3></div><div class="sub" id="twSub"></div>
       <div class="chips" id="twSort"></div><div class="list" id="twList"></div></div>
     <div class="card" id="remCard"><h3>近期預售建案</h3><div class="sub" id="remSub"></div><div class="list" id="remList"></div></div>
@@ -151,20 +214,27 @@ details summary{color:var(--muted);font-size:12.5px;padding:6px 0}
 </main>
 <nav id="bn"></nav>
 <div class="sheet" id="shArea"><div class="bd"></div><div class="pn"><div class="grab"></div><div id="areaBody"></div></div></div>
-<div class="sheet full" id="shRp"><div class="pn"><div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><button class="ib" id="rpBack">‹</button><div style="flex:1;min-width:0"><b id="rpT" style="font-size:15px"></b><div class="sub" id="rpD" style="margin:0"></div></div></div><div id="rpBody"></div></div></div>
+<div class="sheet full" id="shRp"><div class="pn"><div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><button class="ib" id="rpBack">‹</button><div style="flex:1;min-width:0"><b id="rpT" style="font-size:1.0rem"></b><div class="sub" id="rpD" style="margin:0"></div></div></div><div id="rpBody"></div></div></div>
 <div class="sheet" id="shInfo"><div class="bd"></div><div class="pn"><div class="grab"></div><div id="infoBody"></div></div></div>
+<div class="sheet" id="shFs"><div class="bd"></div><div class="pn"><div class="grab"></div><div class="shh">閱讀設定</div><div class="sub">字級設定會保留在此手機</div><div class="fsz" id="fszBtns"></div><div class="fsprev">紅燈項數多於綠燈，依評估架構，市場仍有過熱跡象。</div><div class="gh">顯示</div><div class="row2"><button class="btn2" id="thLight">淺色</button><button class="btn2" id="thDark">深色</button></div><button class="btn2 shx" style="width:100%;margin-top:.9rem">完成</button></div></div>
+<div class="sheet" id="shShare"><div class="bd"></div><div class="pn"><div class="grab"></div><div class="shh">分享本頁</div><div class="sub" id="shareSub"></div><div class="qr" id="qrBox"></div><div class="url" id="shareUrl"></div><div class="row2"><button class="btn2" id="shNative">傳送連結</button><button class="btn2" id="shCopy">複製連結</button></div><p class="sub" style="margin-top:.8rem">對方以手機相機掃描 QR code 即可開啟相同頁面與區域。</p><button class="btn2 shx" style="width:100%">關閉</button></div></div>
 <input type="file" id="pick" multiple webkitdirectory style="display:none">
 
+<script>var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1})},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(n*r,o*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(){var t=n("友");if(2!=t.length||38726!=(t[0]<<8|t[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}(function(){return qrcode});</script>
 <script>
 'use strict';
 const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => Array.from(e.querySelectorAll(s));
-const CATS = { biz: { name: '買賣', c: '#ff6b8b', unit: '萬/坪', tu: '萬' }, rent: { name: '租賃', c: '#ffb547', unit: '元/坪/月', tu: '元' }, sale: { name: '預售屋', c: '#2dd4bf', unit: '萬/坪', tu: '萬' } };
+const CATS = { biz: { name: '買賣', c: '#12305a', unit: '萬/坪', tu: '萬' }, rent: { name: '租賃', c: '#9a5b00', unit: '元/坪/月', tu: '元' }, sale: { name: '預售屋', c: '#1f7a6d', unit: '萬/坪', tu: '萬' } };
 const REGIONS = ['全國', '臺北市', '新北市', '桃園市', '臺中市', '臺南市', '高雄市', '新竹', '其他'];
-const RCOL = ['#e8ecff', '#ff6b8b', '#ffb547', '#2dd4bf', '#7c8cff', '#facc15', '#22d3ee', '#a78bfa', '#94a3b8'];
-const M0 = 1200; const mLab = (m) => { const t = m + M0; return `${Math.floor(t / 12) + 1911}-${String(t % 12 + 1).padStart(2, '0')}`; };
+const RCOL = ['#12305a', '#b3261e', '#a8842c', '#1f7a6d', '#5b4ba8', '#c0611b', '#2f80b7', '#7a8699', '#9aa3b0'];
+const PAL = ['#12305a', '#2f80b7', '#a8842c', '#1f7a6d', '#b3261e', '#5b4ba8', '#c0611b', '#7a8699'];
+const M0 = 1200; const mLab = (m) => { const t = m + M0; return `${Math.floor(t / 12)}/${String(t % 12 + 1).padStart(2, '0')}`; };
+const qLong = (q) => { const m = String(q || '').match(/^(\d{4})Q(\d)$/); return m ? `${+m[1] - 1911}年第${m[2]}季` : q; };
+const mLong = (m) => { const t = m + M0; return `${Math.floor(t / 12)}年${t % 12 + 1}月`; };
+const FK = () => (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) / 16; const fz = (n) => Math.round(n * 1.15 * FK() * 10) / 10;
 const ST = { cat: 'biz', city: -1, town: -1, tab: 'mon', rng: 36, map: 'price', rp: null, rpF: 'Q', rpV: 'raw', rpR: new Set([0, 1, 2, 3, 4, 5, 6]), twSort: 'p', twWin: 12, fpReg: 0, bandReg: 1 };
 let META, AGG = {}, MAPD = {}, REM = null, REP = null, MON = null, PFX = 'data/';
-const APPVER = '行動版 v1.2';
+const APPVER = '行動版 v1.3';
 const fmt = (v, d = 0) => v == null || !Number.isFinite(v) ? '–' : v.toLocaleString('zh-TW', { minimumFractionDigits: d, maximumFractionDigits: d });
 const pct = (r, d = 1) => Number.isFinite(r) ? (r >= 0 ? '+' : '') + (r * 100).toFixed(d) + '%' : '–';
 const cv = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -182,7 +252,7 @@ async function boot() {
   if (!META || META.demo) { const legacy = await tryJ('data/data_meta.json'); if (legacy && !legacy.demo) { META = legacy; PFX = 'data/data_'; } }
   MON = await tryJ(PFX === 'data/' ? 'data/monitor.json' : 'data/data_monitor.json') || await tryJ('data/monitor.json');
   if (!META && !MON) {
-    $('#boot').innerHTML = `<div>找不到資料檔（data/meta.json）。<br><span class="muted" style="font-size:13px">如為直接開啟本機檔案，請點選下方按鈕選擇含 data 資料夾之目錄</span><br><button class="btn" onclick="$('#pick').click()" style="margin-top:12px">選擇資料夾</button></div>`; return;
+    $('#boot').innerHTML = `<div>找不到資料檔（data/meta.json）。<br><span class="muted" style="font-size:0.8667rem">如為直接開啟本機檔案，請點選下方按鈕選擇含 data 資料夾之目錄</span><br><button class="btn" onclick="$('#pick').click()" style="margin-top:12px">選擇資料夾</button></div>`; return;
   }
   META = META || { files: [], cats: {}, cities: [], towns: [], fonts: [] };
   const fp = (f) => PFX === 'data/' ? f : f.replace(/^data\//, PFX);
@@ -202,6 +272,7 @@ function start() {
   $('#boot').remove();
   if (META.demo && ST.tab !== 'mon') $('#demo').style.display = 'block';
   (META.fonts || []).forEach(c => { const st = document.createElement('style'); st.textContent = `@font-face{font-family:"rw${c}";src:url(fonts/${c}.woff)}.rw${c}{font-family:"rw${c}",var(--font)}`; document.head.appendChild(st); });
+  readHash();
   if (!AGG[ST.cat]) ST.cat = Object.keys(CATS).find(k => AGG[k]) || 'biz';
   if (ST.city >= (META.cities || []).length) ST.city = -1; if (ST.town >= META.towns.length) ST.town = -1;
   $('#catSeg').innerHTML = Object.entries(CATS).map(([k, v]) => `<button data-c="${k}" style="--c:${v.c}" ${AGG[k] ? '' : 'disabled'}>${v.name}</button>`).join('');
@@ -211,8 +282,9 @@ function start() {
   $('#bn').innerHTML = tabs.map(([k, l]) => `<button data-t="${k}"><i class="nb"></i>${l}</button>`).join('');
   if (!tabs.find(t => t[0] === ST.tab)) ST.tab = tabs[0] ? tabs[0][0] : 'mon';
   $$('#bn button').forEach(b => b.onclick = () => { ST.tab = b.dataset.t; refresh(); window.scrollTo(0, 0); });
-  $('#btnArea').onclick = openArea; $('#btnInfo').onclick = openInfo;
+  $('#btnArea').onclick = openArea; $('#btnInfo').onclick = openInfo; $('#btnFs').onclick = openFs; $('#btnShare').onclick = openShare;
   $$('.sheet .bd').forEach(b => b.onclick = () => b.parentElement.style.display = 'none');
+  $$('.shx').forEach(b => b.onclick = () => b.closest('.sheet').style.display = 'none');
   $('#rpBack').onclick = () => { $('#shRp').style.display = 'none'; ST.rp = null; };
   refresh();
 }
@@ -239,8 +311,8 @@ function openArea() {
 function openInfo() {
   const b = META.built ? new Date(META.built) : null;
   const cats = Object.entries(META.cats || {}).map(([k, n]) => `${k === 'remark' ? '預售屋建案' : CATS[k].name}：${fmt(n)} 筆`).join('、');
-  $('#infoBody').innerHTML = `<b style="font-size:16px">資料說明</b><p class="muted" style="line-height:1.8;font-size:13.5px">${APPVER}<br>${MON ? `監測指標：評估季別 ${MON.latestQ}，產製於 ${new Date(MON.built).toLocaleString('zh-TW')}<br>` : ''}${cats ? `實價登錄資料：${cats}<br>彙總時間：${b ? b.toLocaleString('zh-TW') : '–'}<br>` : ''}${META.note ? esc(META.note) + '<br>' : ''}資料來源：本行統計資料庫、內政部、金管會及相關民間機構；實價登錄資料取自內政部不動產交易實價查詢服務網。</p>
-    <p class="muted" style="font-size:12.5px;line-height:1.7">加入主畫面：iPhone 於 Safari 點選「分享」後選「加入主畫面」；Android 於 Chrome 選單點選「加到主畫面」。</p>
+  $('#infoBody').innerHTML = `<b style="font-size:1.0667rem">資料說明</b><p class="muted" style="line-height:1.8;font-size:0.9rem">${APPVER}<br>${MON ? `監測指標：評估季別 ${MON.latestQ}，產製於 ${new Date(MON.built).toLocaleString('zh-TW')}<br>` : ''}${cats ? `實價登錄資料：${cats}<br>彙總時間：${b ? b.toLocaleString('zh-TW') : '–'}<br>` : ''}${META.note ? esc(META.note) + '<br>' : ''}資料來源：本行統計資料庫、內政部、金管會及相關民間機構；實價登錄資料取自內政部不動產交易實價查詢服務網。</p>
+    <p class="muted" style="font-size:0.8333rem;line-height:1.7">加入主畫面：iPhone 於 Safari 點選「分享」後選「加入主畫面」；Android 於 Chrome 選單點選「加到主畫面」。</p>
     <div style="display:flex;gap:8px"><button class="btn" id="thm">切換深淺色</button><button class="btn" style="background:var(--card2);color:var(--text)" onclick="location.reload()">重新整理</button></div>`;
   $('#thm').onclick = () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = t; try { localStorage.setItem('m_theme', t); } catch (e) {} location.reload(); };
   $('#shInfo').style.display = 'block';
@@ -249,25 +321,25 @@ function openInfo() {
 /* ---------- 監測頁 ---------- */
 const bulbH = (c) => `<span class="bulb ${c === 1 ? 'r' : c === -1 ? 'g' : 'n'}"></span>`;
 const detH = (d) => esc(d).replace(/^〔紅〕/, bulbH(1) + ' ').replace(/^〔綠〕/, bulbH(-1) + ' ');
-function evLines(o, ax) { const fq = ax[0] && ax[0].includes('Q') ? 'q' : 'm'; return { symbol: 'none', silent: true, data: (MON.events || []).map(e => { const m = e.date.slice(0, 7); const q = `${m.slice(0, 4)}Q${Math.ceil(+m.slice(5, 7) / 3)}`; const x = fq === 'q' ? q : m; return ax.includes(x) ? { xAxis: x, label: { formatter: e.id, color: cv('--muted'), fontSize: 9 }, lineStyle: { color: e.kind === 'ease' ? cv('--accent') : cv('--muted'), type: 'dashed', width: 1 } } : null; }).filter(Boolean) }; }
+function evLines(o, ax) { const fq = ax[0] && ax[0].includes('Q') ? 'q' : 'm'; return { symbol: 'none', silent: true, data: (MON.events || []).map(e => { const m = e.date.slice(0, 7); const q = `${m.slice(0, 4)}Q${Math.ceil(+m.slice(5, 7) / 3)}`; const x = fq === 'q' ? q : m; return ax.includes(x) ? { xAxis: x, label: { formatter: e.id, color: cv('--muted'), fontSize: fz(9) }, lineStyle: { color: e.kind === 'ease' ? cv('--accent') : cv('--muted'), type: 'dashed', width: 1 } } : null; }).filter(Boolean) }; }
 function lineChart(id, list, o2) {
   const xs = [...new Set(list.flatMap(s => s.data.map(d => d[0])))].sort(); const o = bo();
   const C = ['#257de0', '#f47230', '#00b894', '#f2a600', '#6a4ce2'];
-  const mk = evLines(o, xs); if (o2 && o2.y != null) mk.data.push({ yAxis: o2.y, label: { formatter: o2.yl || '', color: cv('--up'), fontSize: 10, position: 'insideEndTop' }, lineStyle: { color: cv('--red'), type: 'solid', width: 1.2 } });
+  const mk = evLines(o, xs); if (o2 && o2.y != null) mk.data.push({ yAxis: o2.y, label: { formatter: o2.yl || '', color: cv('--up'), fontSize: fz(10), position: 'insideEndTop' }, lineStyle: { color: cv('--red'), type: 'solid', width: 1.2 } });
   ch(id).setOption(Object.assign(o, { legend: { ...o.legend, show: list.length > 1 }, grid: { left: 40, right: 10, top: list.length > 1 ? 30 : 16, bottom: 24 }, xAxis: ax(o, { type: 'category', data: xs.map(x => x.includes('Q') ? x : x.replace('-', '/')), splitLine: { show: false } }),
     yAxis: ax(o, { type: 'value', scale: true }), series: list.map((s, i) => { const m = new Map(s.data); return { name: s.name, type: o2 && o2.bar ? 'bar' : 'line', showSymbol: false, data: xs.map(x => m.get(x) ?? null), lineStyle: { width: 2, color: C[i] }, itemStyle: { color: C[i] }, barMaxWidth: 8, markLine: i === 0 ? mk : undefined }; }) }), true);
 }
 function monView() {
   const M = MON; if (!M) return; const c = M.counts, pc = M.prevCounts;
-  $('#monTop').innerHTML = `<div class="sub">${M.latestQ}｜選擇性信用管制措施評估結果</div><div class="vbig"><span class="r">${c.r}<small>項紅燈</small></span><span class="g">${c.g}<small>項綠燈</small></span></div><div class="say">${esc(M.say)}</div><div class="sub" style="margin:0">上季（${M.prevQ}）紅燈 ${pc.r} 項、綠燈 ${pc.g} 項｜資料產製 ${new Date(M.built).toLocaleDateString('zh-TW')}</div>`;
+  $('#monTop').className = 'brief'; $('#monTop').innerHTML = `<div class="meta">${qLong(M.latestQ)}｜選擇性信用管制措施評估結果</div><div class="lead">${esc(M.say)}</div><div class="vbig" style="margin-top:.7rem"><span class="r">${c.r}<small>項紅燈</small></span><span class="g">${c.g}<small>項綠燈</small></span></div><div class="sub" style="margin:0">上季（${qLong(M.prevQ)}）紅燈 ${pc.r} 項、綠燈 ${pc.g} 項｜資料產製 ${new Date(M.built).toLocaleDateString('zh-TW')}</div>`;
   const qi = M.heat.quarters.length - 1;
-  $('#monLamps').innerHTML = M.heat.rows.map(r => `<details class="lamp"><summary>${bulbH(r.cells[qi])}<b>${r.k}. ${esc(r.name)}</b><small>${esc(r.sub)}</small></summary><div class="dt"><div>${esc(r.what)}</div><div class="muted">判定規則：${esc(r.rule)}</div>${(r.detail || []).map(d => `<div>${detH(d)}</div>`).join('')}</div></details>`).join('');
+  $('#monLamps').innerHTML = M.heat.rows.map(r => `<details class="lamp"><summary>${bulbH(r.cells[qi])}<b>${r.k}. ${esc(r.name)}<span class="why">${esc(r.sub)}</span></b></summary><div class="dt"><div>${esc(r.what)}</div><div class="muted">判定規則：${esc(r.rule)}</div>${(r.detail || []).map(d => `<div>${detH(d)}</div>`).join('')}</div></details>`).join('');
   const qs = M.heat.quarters.slice(-8); const off = M.heat.quarters.length - qs.length;
   $('#monGridSub').textContent = `${qs[0]}～${qs[qs.length - 1]}`;
   $('#monGrid').innerHTML = `<table class="hg"><tr><th></th>${qs.map(q => `<th>${q.slice(2)}</th>`).join('')}</tr>${M.heat.rows.map(r => `<tr><td class="l">${r.k}. ${esc(r.name.length > 9 ? r.name.slice(0, 9) + '…' : r.name)}</td>${qs.map((q, j) => { const v = r.cells[off + j]; return `<td><div class="hc ${v === 1 ? 'r' : v === -1 ? 'g' : 'n'}"></div></td>`; }).join('')}</tr>`).join('')}</table>`;
   $('#monPts').innerHTML = (M.points || []).map(t => `<li>${t}</li>`).join('');
   const o = bo(); const qq = M.counts12.map(x => x[0]);
-  ch('cMonTl').setOption(Object.assign(o, { legend: { show: false }, grid: { left: 30, right: 8, top: 16, bottom: 24 }, xAxis: ax(o, { type: 'category', data: qq.map(q => q.slice(2)), splitLine: { show: false } }), yAxis: ax(o, { type: 'value', min: -10, max: 10, axisLabel: { color: cv('--muted'), fontSize: 10, formatter: v => Math.abs(v) } }),
+  ch('cMonTl').setOption(Object.assign(o, { legend: { show: false }, grid: { left: 30, right: 8, top: 16, bottom: 24 }, xAxis: ax(o, { type: 'category', data: qq.map(q => q.slice(2)), splitLine: { show: false } }), yAxis: ax(o, { type: 'value', min: -10, max: 10, axisLabel: { color: cv('--muted'), fontSize: fz(10), formatter: v => Math.abs(v) } }),
     series: [{ name: '紅燈', type: 'bar', stack: 'a', data: M.counts12.map(x => x[1]), itemStyle: { color: cv('--red'), borderRadius: [3, 3, 0, 0] }, barMaxWidth: 14 }, { name: '綠燈', type: 'bar', stack: 'a', data: M.counts12.map(x => -x[2]), itemStyle: { color: cv('--green'), borderRadius: [0, 0, 3, 3] } }] }), true);
   const S2 = M.series || {};
   if (S2.conc) { const l = S2.conc.data.at(-1); $('#tConc').textContent = `不動產貸款集中度 ${l[1].toFixed(2)}%（${l[0].replace('-', '/')}）`; lineChart('cConc', [S2.conc], { y: 35, yl: '35%' }); }
@@ -275,28 +347,66 @@ function monView() {
   if (S2.hpi_yoy && S2.hpi_yoy.length) lineChart('cHpi', S2.hpi_yoy);
   if (S2.afford_0) { const l = S2.afford_0.data.at(-1); $('#tAff').textContent = `房貸負擔率：全國 ${l[1].toFixed(1)}%（${l[0]}）`; lineChart('cAff', [S2.afford_0, S2.afford_2].filter(Boolean).map((x, i) => ({ ...x, name: ['全國', '臺北市'][i] }))); }
   const sh = (t) => esc(String(t || '無規範').replace(/\n+/g, '；'));
-  $('#monWaves').innerHTML = (M.events || []).slice().reverse().map(e => `<div class="wave ${e.kind}"><b>${e.id}｜${esc(e.name)}</b> <span class="muted" style="font-size:12px">${e.date}</span><ul>${e.changes.map(x => `<li><b>${esc(x.row)}</b>：${sh(x.now)}<br><span class="muted" style="font-size:12px">原：${sh(x.old)}</span></li>`).join('')}</ul></div>`).join('');
+  $('#monWaves').innerHTML = (M.events || []).slice().reverse().map(e => `<div class="wave ${e.kind}"><b>${e.id}｜${esc(e.name)}</b> <span class="muted" style="font-size:0.8rem">${e.date}</span><ul>${e.changes.map(x => `<li><b>${esc(x.row)}</b>：${sh(x.now)}<br><span class="muted" style="font-size:0.8rem">原：${sh(x.old)}</span></li>`).join('')}</ul></div>`).join('');
 }
 
 /* ---------- 圖表共用 ---------- */
 const CH = {};
 function ch(id) { const el = document.getElementById(id); if (!el) return null; if (CH[id] && CH[id].getDom() === el) return CH[id]; if (CH[id]) CH[id].dispose(); CH[id] = echarts.init(el); return CH[id]; }
 window.addEventListener('resize', () => Object.values(CH).forEach(c => c.resize()));
-function bo() { const t = cv('--text'), m = cv('--muted'), l = cv('--line'); return { animationDuration: 400, backgroundColor: 'transparent', textStyle: { fontFamily: cv('--font'), color: t }, tooltip: { trigger: 'axis', confine: true, backgroundColor: cv('--card'), borderColor: l, textStyle: { color: t, fontSize: 12 } },
-  legend: { top: 0, textStyle: { color: m, fontSize: 11 }, itemWidth: 14, itemHeight: 8, type: 'scroll' }, grid: { left: 42, right: 12, top: 30, bottom: 28, containLabel: false }, _a: { axisLine: { lineStyle: { color: l } }, axisLabel: { color: m, fontSize: 10 }, splitLine: { lineStyle: { color: l } } } }; }
+function bo() { const t = cv('--text'), m = cv('--muted'), l = cv('--line'); return { animationDuration: 400, backgroundColor: 'transparent', textStyle: { fontFamily: cv('--font'), color: t }, tooltip: { trigger: 'axis', confine: true, backgroundColor: cv('--card'), borderColor: l, textStyle: { color: t, fontSize: fz(12) } },
+  legend: { top: 0, textStyle: { color: m, fontSize: fz(11) }, itemWidth: 14, itemHeight: 8, type: 'scroll' }, grid: { left: 42, right: 12, top: 30, bottom: 28, containLabel: false }, _a: { axisLine: { lineStyle: { color: l } }, axisLabel: { color: m, fontSize: fz(10) }, splitLine: { lineStyle: { color: l } } } }; }
 const ax = (o, x) => Object.assign({}, o._a, x || {});
 const grad = (c) => new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: hexA(c, .4) }, { offset: 1, color: hexA(c, 0) }]);
 function rngChips(id) { const el = $(id); el.innerHTML = [[12, '1年'], [36, '3年'], [60, '5年'], [0, '全部']].map(([v, l]) => `<button class="chip ${ST.rng === v ? 'on' : ''}" data-v="${v}">${l}</button>`).join(''); $$('button', el).forEach(b => b.onclick = () => { ST.rng = +b.dataset.v; refresh(); }); }
 
+
+/* ---------- 閱讀設定：字級、深淺色 ---------- */
+const FS_STEPS = [[16, '標準'], [18, '大'], [20, '特大']];
+function applyFs(px) { document.documentElement.style.setProperty('--fs', px + 'px'); try { localStorage.setItem('m_fs', px); } catch (e) {} }
+applyFs((() => { try { return +localStorage.getItem('m_fs') || 16; } catch (e) { return 16; } })());
+function openFs() {
+  const cur = parseFloat(getComputedStyle(document.documentElement).fontSize);
+  $('#fszBtns').innerHTML = FS_STEPS.map(([px, l]) => `<button data-px="${px}" class="${Math.round(cur) === px ? 'on' : ''}"><span style="font-size:${px / 16 * 1.05}rem">字</span>${l}</button>`).join('');
+  $$('#fszBtns button').forEach(b => b.onclick = () => { applyFs(+b.dataset.px); $$('#fszBtns button').forEach(x => x.classList.toggle('on', x === b)); refresh(); });
+  const th = (t) => { document.documentElement.dataset.theme = t; try { localStorage.setItem('m_theme', t); } catch (e) {} refresh(); };
+  $('#thLight').onclick = () => th('light'); $('#thDark').onclick = () => th('dark');
+  $('#shFs').style.display = 'block';
+}
+/* ---------- 分享：連結帶入目前頁面與區域，QR code 於本機產生 ---------- */
+function stateHash() { const q = new URLSearchParams({ tab: ST.tab, cat: ST.cat }); if (ST.city >= 0) q.set('c', ST.city); if (ST.town >= 0) q.set('t', ST.town); return '#' + q.toString(); }
+function readHash() { try { const q = new URLSearchParams(location.hash.slice(1)); if (!q.has('tab')) return; ST.tab = q.get('tab'); if (q.has('cat')) ST.cat = q.get('cat'); ST.city = q.has('c') ? +q.get('c') : -1; ST.town = q.has('t') ? +q.get('t') : -1; } catch (e) {} }
+function shareUrl() { return location.href.split('#')[0] + stateHash(); }
+const TABNAME = { mon: '監測', home: '實價概況', trend: '價格趨勢', town: '行政區', report: '例行報表', map: '地圖' };
+function openShare() {
+  const url = shareUrl(); const title = `不動產分析儀表板｜${TABNAME[ST.tab] || ''}${ST.tab === 'mon' ? '' : '｜' + areaName()}`;
+  $('#shareSub').textContent = title; $('#shareUrl').textContent = url;
+  try { const qr = qrcode(0, 'M'); qr.addData(url); qr.make(); $('#qrBox').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); } catch (e) { $('#qrBox').textContent = 'QR code 產生失敗'; }
+  const nb = $('#shNative'); nb.style.display = navigator.share ? '' : 'none';
+  nb.onclick = () => navigator.share({ title, text: title, url }).catch(() => {});
+  $('#shCopy').onclick = async () => { try { await navigator.clipboard.writeText(url); $('#shCopy').textContent = '已複製'; } catch (e) { const t = document.createElement('textarea'); t.value = url; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); $('#shCopy').textContent = '已複製'; } setTimeout(() => $('#shCopy').textContent = '複製連結', 1800); };
+  $('#shShare').style.display = 'block';
+}
+/* ---------- 近月登錄未齊：筆數不及前 6 個月中位數 60% 之月份不納入（舊版資料包適用） ---------- */
+function nEff(A) {
+  if (A._ne != null) return A._ne; const c = A.p.N.cnt[0], n = c.length; let e = n;
+  if (A.done != null) e = Math.min(n, A.done - A.m0 + 1);
+  for (let g = 0; g < 4 && e > 7; g++) { const prev = c.slice(e - 7, e - 1).slice().sort((a, b) => a - b); const md = prev[3] || 0; if (c[e - 1] < md * .6) e--; else break; }
+  return A._ne = e;
+}
+const lastM = (A) => A.m0 + nEff(A) - 1;
+const dirW = (r, up = '增加', dn = '減少') => Number.isFinite(r) ? `${r >= 0 ? up : dn} <b class="${r >= 0 ? 'up' : 'down'}">${Math.abs(r * 100).toFixed(1)}%</b>` : '持平';
+function brief(id, meta, lead, more) { const el = document.getElementById(id); if (el) el.innerHTML = `<div class="meta">${meta}</div><div class="lead">${lead}</div>${more ? `<div class="more">${more}</div>` : ''}`; }
+
 /* ---------- 主繪製 ---------- */
 function refresh() {
-  save();
+  save(); try { history.replaceState(null, '', stateHash()); } catch (e) {}
   $$('#catSeg button').forEach(b => b.classList.toggle('on', b.dataset.c === ST.cat));
   $$('#bn button').forEach(b => b.classList.toggle('on', b.dataset.t === ST.tab));
   $$('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + ST.tab));
   const isMon = ST.tab === 'mon'; $('#bar2').style.display = isMon ? 'none' : ''; $('#demo').style.display = META.demo && !isMon ? 'block' : 'none';
   if (!isMon) $('#btnArea').textContent = areaName();
-  const A = AGG[ST.cat]; $('#hsub').textContent = isMon ? (MON ? `評估季別 ${MON.latestQ}｜${APPVER}` : APPVER) : A ? `實價登錄｜${CATS[ST.cat].name}｜資料至 ${mLab(A.m1)}` : APPVER;
+  const A = AGG[ST.cat]; $('#hsub').textContent = isMon ? (MON ? `評估季別 ${qLong(MON.latestQ)}` : APPVER) : A ? `${CATS[ST.cat].name}｜資料至 ${mLong(lastM(A))}` : APPVER;
   try { ({ mon: monView, home: home, trend: trend, town: town, report: reportList, map: mapView })[ST.tab](); } catch (e) { console.error(e); }
   setTimeout(() => Object.values(CH).forEach(c => c.resize()), 50);
 }
@@ -304,20 +414,26 @@ function series(A, key, L, g) { return A[key][L].med[g]; }
 function home() {
   const A = AGG[ST.cat], C = CATS[ST.cat]; if (!A) return; const [L, g] = lvl();
   const W = A.win.p, WT = A.win.tp; const c12 = W.L12[L].cnt[g], c24 = W.P12[L].cnt[g], p12 = W.L12[L].med[g], p24 = W.P12[L].med[g];
-  const kp = (l, v, d, u, dl, col, note) => `<div class="kpi" style="--c:${col}"><div class="g"></div><div class="l">${l}</div><div class="v">${fmt(v, d)}<small>${u}</small></div><div class="d">${dl || ''}</div>${note ? `<div class="muted" style="font-size:11px">${note}</div>` : ''}</div>`;
+  const kp = (l, v, d, u, dl, col, note) => `<div class="kpi" style="--c:${col}"><div class="g"></div><div class="l">${l}</div><div class="v">${fmt(v, d)}<small>${u}</small></div><div class="d">${dl || ''}</div>${note ? `<div class="muted" style="font-size:0.7333rem">${note}</div>` : ''}</div>`;
   const dl = (r) => Number.isFinite(r) ? `<span class="${r >= 0 ? 'up' : 'down'}">${r >= 0 ? '▲' : '▼'} ${pct(r)}</span> <span class="muted">年比</span>` : '<span class="muted">年比 –</span>';
   const nN = W.L12.N.cnt[0], nP = W.P12.N.cnt[0]; let k4 = L === 'N' ? kp('近24月筆數', c12 + c24, 0, '筆', '<span class="muted">近12月＋前12月</span>', '#a78bfa') : kp('占全國交易量', nN ? c12 / nN * 100 : NaN, 1, '%', (nN && nP && c24) ? `<span class="muted">前一年 ${(c24 / nP * 100).toFixed(1)}%</span>` : '', '#a78bfa');
   if (ST.cat === 'sale' && A.cancel) { const arr = L === 'N' ? A.cancel.N : A.cancel.C[L === 'C' ? g : META.towns[g][0]]; const n = arr.length; const s = (a, b) => arr.slice(Math.max(0, a), b).reduce((x, y) => x + y, 0); const x = s(n - 12, n), y = s(n - 24, n - 12);
     k4 = kp(`近12月解約${L === 'T' ? '（縣市）' : ''}`, x, 0, '筆', dl(y ? x / y - 1 : NaN), '#fb7185'); }
-  $('#kpis').innerHTML = kp('近12月筆數', c12, 0, '筆', dl(c24 ? c12 / c24 - 1 : NaN), C.c, `資料至 ${mLab(A.m1)}`) + kp('近12月中位單價', p12, ST.cat === 'rent' ? 0 : 1, C.unit, dl(p24 ? p12 / p24 - 1 : NaN), '#7c8cff') + kp(ST.cat === 'rent' ? '近12月中位月租' : '近12月中位總價', WT.L12[L].med[g], 0, C.tu, dl(WT.P12[L].med[g] ? WT.L12[L].med[g] / WT.P12[L].med[g] - 1 : NaN), '#22d3ee') + k4;
-  // 走勢
-  rngChips('#rng'); const n = A.p[L].med[g].length; const from = ST.rng ? Math.max(0, n - ST.rng) : 0;
+  $('#kpis').innerHTML = kp('近12月筆數', c12, 0, '筆', dl(c24 ? c12 / c24 - 1 : NaN), C.c, `資料至 ${mLong(lastM(A))}`) + kp('近12月中位單價', p12, ST.cat === 'rent' ? 0 : 1, C.unit, dl(p24 ? p12 / p24 - 1 : NaN), '#7c8cff') + kp(ST.cat === 'rent' ? '近12月中位月租' : '近12月中位總價', WT.L12[L].med[g], 0, C.tu, dl(WT.P12[L].med[g] ? WT.L12[L].med[g] / WT.P12[L].med[g] - 1 : NaN), '#22d3ee') + k4;
+  // 結論先行
+  const unitW = ST.cat === 'rent' ? '每坪月租' : '每坪中位單價';
+  brief('bHome', `${areaName()}｜${C.name}｜近 12 個月（資料至 ${mLong(lastM(A))}）`,
+    `${areaName()}近一年${C.name} ${fmt(c12)} 筆，較前一年${dirW(c24 ? c12 / c24 - 1 : NaN)}；${unitW} ${fmt(ST.cat === 'rent' ? p12 : p12, ST.cat === 'rent' ? 0 : 1)} ${ST.cat === 'rent' ? '元' : '萬元'}，${dirW(p24 ? p12 / p24 - 1 : NaN, '上漲', '下跌')}。`);
+  // 走勢：單價與筆數分列兩圖（避免雙座標軸）
+  rngChips('#rng'); const n = nEff(A); const from = ST.rng ? Math.max(0, n - ST.rng) : 0;
   const labels = [], med = [], cnt = []; for (let m = from; m < n; m++) { labels.push(mLab(A.m0 + m)); med.push(A.p[L].med[g][m]); cnt.push(A.p[L].cnt[g][m]); }
-  $('#trSub').textContent = `${areaName()}｜月中位單價（${C.unit}）與筆數`;
-  const o = bo(); ch('cTrend').setOption(Object.assign(o, { legend: { ...o.legend }, grid: { left: 42, right: 36, top: 30, bottom: 26 }, xAxis: ax(o, { type: 'category', data: labels, splitLine: { show: false } }),
-    yAxis: [ax(o, { type: 'value', scale: true }), ax(o, { type: 'value', splitLine: { show: false }, axisLabel: { color: cv('--muted'), fontSize: 10, formatter: v => v >= 10000 ? (v / 10000) + '萬' : v } })],
-    series: [{ name: '中位單價', type: 'line', smooth: true, showSymbol: false, data: med, lineStyle: { width: 2.5, color: C.c }, itemStyle: { color: C.c }, areaStyle: { color: grad(C.c) }, z: 3 },
-      { name: '筆數', type: 'bar', yAxisIndex: 1, data: cnt, itemStyle: { color: hexA('#7c8cff', .3), borderRadius: [2, 2, 0, 0] } }] }), true);
+  $('#trSub').textContent = `${areaName()}｜每月中位單價（${C.unit}）`; $('#volSub').textContent = `${areaName()}｜每月交易筆數`;
+  const lastV = med.filter(Number.isFinite).at(-1);
+  const o = bo(); ch('cTrend').setOption(Object.assign(o, { legend: { show: false }, grid: { left: 40, right: 16, top: 18, bottom: 26 }, xAxis: ax(o, { type: 'category', data: labels, splitLine: { show: false } }), yAxis: ax(o, { type: 'value', scale: true }),
+    series: [{ name: '中位單價', type: 'line', smooth: true, showSymbol: false, data: med, lineStyle: { width: 2.6, color: C.c }, itemStyle: { color: C.c }, areaStyle: { color: grad(C.c) },
+      markPoint: Number.isFinite(lastV) ? { symbol: 'circle', symbolSize: 7, itemStyle: { color: C.c }, label: { show: true, position: 'top', color: C.c, fontWeight: 700, fontSize: fz(11), formatter: () => fmt(lastV, ST.cat === 'rent' ? 0 : 1) }, data: [{ coord: [labels.length - 1, lastV] }] } : undefined }] }), true);
+  const o4 = bo(); ch('cVol').setOption(Object.assign(o4, { legend: { show: false }, grid: { left: 44, right: 16, top: 12, bottom: 26 }, xAxis: ax(o4, { type: 'category', data: labels, splitLine: { show: false } }), yAxis: ax(o4, { type: 'value', axisLabel: { color: cv('--muted'), fontSize: fz(10), formatter: v => v >= 10000 ? (v / 10000) + '萬' : v } }),
+    series: [{ name: '筆數', type: 'bar', data: cnt, itemStyle: { color: hexA(C.c, .55), borderRadius: [2, 2, 0, 0] }, barMaxWidth: 10 }] }), true);
   // 洞察
   const ins = []; const kids = L === 'N' ? META.cities.map((_, k) => ['C', k, META.cities[k][1]]) : META.towns.map((t, i) => ['T', i, t[1], t[0]]).filter(x => x[3] === (L === 'C' ? g : META.towns[g][0]));
   const yo = kids.map(([l, i, nm]) => [nm, W.L12[l].med[i], W.P12[l].med[i], W.L12[l].cnt[i], W.P12[l].cnt[i]]).filter(r => r[3] >= 30 && r[4] >= 30).map(r => [r[0], r[1] / r[2] - 1, r[3]]);
@@ -328,29 +444,33 @@ function home() {
   // 型態、屋齡（行政區層級沿用縣市）
   const cityI = L === 'N' ? -1 : L === 'C' ? g : META.towns[g][0]; const tl = cityI < 0 ? A.types.N : A.types.C[cityI]; const ag = cityI < 0 ? A.age.N : A.age.C[cityI];
   $('#tySub').textContent = `近 12 個月｜${cityI < 0 ? '全國' : META.cities[cityI][1]}`; $('#agSub').textContent = `近 12 個月｜${cityI < 0 ? '全國' : META.cities[cityI][1]}`;
-  const o2 = bo(); ch('cType').setOption(Object.assign(o2, { tooltip: { ...o2.tooltip, trigger: 'item' }, legend: { show: false }, color: ['#7c8cff', '#22d3ee', '#ff6b8b', '#ffb547', '#2dd4bf', '#a78bfa', '#facc15', '#94a3b8'],
-    series: [{ type: 'pie', radius: ['40%', '68%'], itemStyle: { borderColor: cv('--card'), borderWidth: 2, borderRadius: 5 }, label: { color: cv('--muted'), fontSize: 10.5, formatter: '{b}\n{d}%' }, data: tl.map(([n, v]) => ({ name: n, value: v })) }] }), true);
+  const o2 = bo(); ch('cType').setOption(Object.assign(o2, { tooltip: { ...o2.tooltip, trigger: 'item' }, legend: { show: false }, color: PAL,
+    series: [{ type: 'pie', radius: ['40%', '68%'], itemStyle: { borderColor: cv('--card'), borderWidth: 2, borderRadius: 5 }, label: { color: cv('--muted'), fontSize: fz(10.5), formatter: '{b}\n{d}%' }, data: tl.map(([n, v]) => ({ name: n, value: v })) }] }), true);
   const bl = ['新成屋', '1-5', '6-10', '11-20', '21-30', '31-40', '40+']; const o3 = bo();
-  ch('cAge').setOption(Object.assign(o3, { grid: { left: 40, right: 36, top: 30, bottom: 24 }, xAxis: ax(o3, { type: 'category', data: bl, splitLine: { show: false } }), yAxis: [ax(o3, { type: 'value' }), ax(o3, { type: 'value', splitLine: { show: false }, axisLabel: { color: cv('--muted'), fontSize: 10, formatter: v => v >= 10000 ? (v / 10000) + '萬' : v } })],
-    series: [{ name: '筆數', type: 'bar', yAxisIndex: 1, data: ag.cnt, itemStyle: { color: hexA('#22d3ee', .35), borderRadius: [4, 4, 0, 0] } }, { name: '中位單價', type: 'line', smooth: true, data: ag.med, lineStyle: { color: C.c, width: 2.5 }, itemStyle: { color: C.c } }] }), true);
+  ch('cAge').setOption(Object.assign(o3, { legend: { show: false }, grid: { left: 40, right: 12, top: 26, bottom: 24 }, tooltip: { ...o3.tooltip, formatter: (ps) => { const k = ps[0].dataIndex; return `${bl[k]}<br>中位單價 ${fmt(ag.med[k], ST.cat === 'rent' ? 0 : 1)} ${C.unit}<br>筆數 ${fmt(ag.cnt[k])}`; } },
+    xAxis: ax(o3, { type: 'category', data: bl, splitLine: { show: false } }), yAxis: ax(o3, { type: 'value', scale: true }),
+    series: [{ name: '中位單價', type: 'bar', data: ag.med, itemStyle: { color: hexA(C.c, .75), borderRadius: [4, 4, 0, 0] }, label: { show: true, position: 'top', color: cv('--muted'), fontSize: fz(10), formatter: p => fmt(p.value, ST.cat === 'rent' ? 0 : 1) } }] }), true);
 }
 function trend() {
   const A = AGG[ST.cat], C = CATS[ST.cat]; if (!A) return; const [L, g] = lvl(); rngChips('#rng2');
-  const n = A.p.N.med[0].length; const from = ST.rng ? Math.max(0, n - ST.rng) : 0; const labels = []; for (let m = from; m < n; m++) labels.push(mLab(A.m0 + m));
-  const sets = [['全國', A.p.N.med[0], '#e8ecff']]; const cityI = L === 'N' ? -1 : L === 'C' ? g : META.towns[g][0];
-  if (cityI >= 0) sets.push([META.cities[cityI][1], A.p.C.med[cityI], '#7c8cff']); if (L === 'T') sets.push([META.towns[g][1], A.p.T.med[g], C.c]);
+  const n = nEff(A); const from = ST.rng ? Math.max(0, n - ST.rng) : 0; const labels = []; for (let m = from; m < n; m++) labels.push(mLab(A.m0 + m));
+  const sets = [['全國', A.p.N.med[0], '#7a8699']]; const cityI = L === 'N' ? -1 : L === 'C' ? g : META.towns[g][0];
+  if (cityI >= 0) sets.push([META.cities[cityI][1], A.p.C.med[cityI], L === 'T' ? '#2f80b7' : C.c]); if (L === 'T') sets.push([META.towns[g][1], A.p.T.med[g], C.c]);
   const o = bo(); ch('cCmp').setOption(Object.assign(o, { xAxis: ax(o, { type: 'category', data: labels, splitLine: { show: false } }), yAxis: ax(o, { type: 'value', scale: true }),
-    series: sets.map(([nm, arr, col]) => ({ name: nm, type: 'line', smooth: true, showSymbol: false, data: arr.slice(from), lineStyle: { width: 2.2, color: col }, itemStyle: { color: col } })) }), true);
+    grid: { left: 40, right: 58, top: 30, bottom: 26 }, series: sets.map(([nm, arr, col], k) => ({ name: nm, type: 'line', smooth: true, showSymbol: false, data: arr.slice(from, n), lineStyle: { width: k === sets.length - 1 ? 2.8 : 1.8, color: col }, itemStyle: { color: col }, endLabel: { show: true, color: col, fontSize: fz(10.5), fontWeight: 600, formatter: p => `${nm.slice(0, 3)}\n${fmt(p.value, ST.cat === 'rent' ? 0 : 1)}` } })) }), true);
   const cur = A.p[L].med[g]; const yoy = []; for (let m = from; m < n; m++) yoy.push(m >= 12 && cur[m] && cur[m - 12] ? +((cur[m] / cur[m - 12] - 1) * 100).toFixed(1) : null);
-  const o2 = bo(); ch('cYoy').setOption(Object.assign(o2, { legend: { show: false }, tooltip: { ...o2.tooltip, valueFormatter: v => v == null ? '–' : v + '%' }, xAxis: ax(o2, { type: 'category', data: labels, splitLine: { show: false } }), yAxis: ax(o2, { type: 'value', axisLabel: { color: cv('--muted'), fontSize: 10, formatter: '{value}%' } }),
-    series: [{ type: 'bar', data: yoy.map(v => ({ value: v, itemStyle: { color: v >= 0 ? '#fb7185' : '#34d399', borderRadius: 2 } })) }] }), true);
+  const ly = yoy.filter(v => v != null); const y1 = ly.at(-1), y0 = ly.at(-4);
+  let up12 = 0; ly.slice(-12).forEach(v => { if (v > 0) up12++; });
+  brief('bTrend', `${areaName()}｜${C.name}｜資料至 ${mLong(lastM(A))}`, y1 == null ? `${areaName()}資料不足，無法計算年增率。` : `${areaName()}${C.name}中位單價較去年同月${y1 >= 0 ? '上漲' : '下跌'} <b class="${y1 >= 0 ? 'up' : 'down'}">${Math.abs(y1).toFixed(1)}%</b>${y0 != null ? `，三個月前為${y0 >= 0 ? '上漲' : '下跌'} ${Math.abs(y0).toFixed(1)}%，${Math.abs(y1) < Math.abs(y0) && Math.sign(y1) === Math.sign(y0) ? '漲跌幅收斂' : Math.sign(y1) !== Math.sign(y0) ? '方向已反轉' : '漲跌幅擴大'}` : ''}。`, ly.length >= 12 ? `近 12 個月中有 ${up12} 個月年增率為正。月資料受成交組合影響較大，宜觀察趨勢而非單月變化。` : '');
+  const o2 = bo(); ch('cYoy').setOption(Object.assign(o2, { legend: { show: false }, tooltip: { ...o2.tooltip, valueFormatter: v => v == null ? '–' : v + '%' }, xAxis: ax(o2, { type: 'category', data: labels, splitLine: { show: false } }), yAxis: ax(o2, { type: 'value', axisLabel: { color: cv('--muted'), fontSize: fz(10), formatter: '{value}%' } }),
+    series: [{ type: 'bar', data: yoy.map(v => ({ value: v, itemStyle: { color: v >= 0 ? cv('--up') : cv('--down'), borderRadius: 2 } })) }] }), true);
   const S = AGG.sale; $('#cancelCard').style.display = S && S.cancel ? '' : 'none';
   if (S && S.cancel) { const arr = cityI < 0 ? S.cancel.N : S.cancel.C[cityI]; const sn = arr.length; const f2 = ST.rng ? Math.max(0, sn - ST.rng) : 0; const o3 = bo();
     ch('cCan').setOption(Object.assign(o3, { legend: { show: false }, xAxis: ax(o3, { type: 'category', data: arr.slice(f2).map((_, k) => mLab(S.m0 + f2 + k)), splitLine: { show: false } }), yAxis: ax(o3, { type: 'value' }),
-      series: [{ name: `解約（${cityI < 0 ? '全國' : META.cities[cityI][1]}）`, type: 'bar', data: arr.slice(f2), itemStyle: { color: '#fb7185', borderRadius: [2, 2, 0, 0] } }] }), true); }
+      series: [{ name: `解約（${cityI < 0 ? '全國' : META.cities[cityI][1]}）`, type: 'bar', data: arr.slice(f2), itemStyle: { color: cv('--up'), borderRadius: [2, 2, 0, 0] } }] }), true); }
 }
 function spark(arr) { const v = arr.filter(Number.isFinite); if (v.length < 3) return ''; const mn = Math.min(...v), mx = Math.max(...v), w = 70, h = 24; const pts = []; arr.forEach((y, i) => { if (Number.isFinite(y)) pts.push(`${(i / (arr.length - 1) * w).toFixed(1)},${(h - 2 - (y - mn) / ((mx - mn) || 1) * (h - 4)).toFixed(1)}`); });
-  return `<svg width="${w}" height="${h}"><polyline fill="none" stroke="${v.at(-1) >= v[0] ? '#fb7185' : '#34d399'}" stroke-width="1.6" points="${pts.join(' ')}"/></svg>`; }
+  return `<svg width="${w}" height="${h}"><polyline fill="none" stroke="${v.at(-1) >= v[0] ? cv('--up') : cv('--down')}" stroke-width="1.6" points="${pts.join(' ')}"/></svg>`; }
 function town() {
   const A = AGG[ST.cat], C = CATS[ST.cat]; if (!A) return; const [L, g] = lvl(); const cityI = L === 'N' ? -1 : L === 'C' ? g : META.towns[g][0];
   const W = A.win.p; const lv = cityI < 0 ? 'C' : 'T';
@@ -362,10 +482,12 @@ function town() {
   $('#twSort').innerHTML = sorts.map(([k, l]) => `<button class="chip ${ST.twSort === k ? 'on' : ''}" data-k="${k}">${l}</button>`).join('');
   $$('#twSort button').forEach(b => b.onclick = () => { ST.twSort = b.dataset.k; refresh(); });
   const n = A.p[lv].med[0].length;
-  let rows = ids.map(i => ({ i, n: W.L12[lv].cnt[i], p: W.L12[lv].med[i], y: W.L12[lv].cnt[i] >= 10 && W.P12[lv].cnt[i] >= 10 ? W.L12[lv].med[i] / W.P12[lv].med[i] - 1 : NaN, sp: A.p[lv].med[i].slice(Math.max(0, n - 36)),
+  let rows = ids.map(i => ({ i, n: W.L12[lv].cnt[i], p: W.L12[lv].med[i], y: W.L12[lv].cnt[i] >= 10 && W.P12[lv].cnt[i] >= 10 ? W.L12[lv].med[i] / W.P12[lv].med[i] - 1 : NaN, sp: A.p[lv].med[i].slice(Math.max(0, nEff(A) - 36), nEff(A)),
     yd: canYield && B.win.p.L24[lv].cnt[i] >= 10 && R.win.p.L24[lv].cnt[i] >= 10 ? R.win.p.L24[lv].med[i] * 12 / (B.win.p.L24[lv].med[i] * 1e4) : NaN })).filter(r => r.n > 0);
   const key = ST.twSort; rows.sort((a, b) => (Number.isFinite(b[key]) ? b[key] : -1e9) - (Number.isFinite(a[key]) ? a[key] : -1e9));
   $('#twTitle').textContent = cityI < 0 ? '縣市排行' : `${META.cities[cityI][1]} 行政區排行`;
+  { const SIX = ['臺北市', '新北市', '桃園市', '臺中市', '臺南市', '高雄市']; const ok = rows.filter(r => cityI < 0 ? SIX.includes(nm(r.i)) : (r.n >= 200 && W.P12[lv].cnt[r.i] >= 200)); const byP = ok.slice().sort((a, b) => b.p - a.p), byY = ok.filter(r => Number.isFinite(r.y)).sort((a, b) => b.y - a.y), byN = ok.slice().sort((a, b) => b.n - a.n); const u = ST.cat === 'rent' ? '元' : '萬元';
+    brief('bTown', `${cityI < 0 ? '各縣市' : META.cities[cityI][1] + '各行政區'}｜${C.name}｜近 12 個月`, byP.length ? `單價最高為<b>${nm(byP[0].i)}</b>（每坪 ${fmt(byP[0].p, ST.cat === 'rent' ? 0 : 1)} ${u}）${byY.length ? `；漲幅最大為<b>${nm(byY[0].i)}</b>（${pct(byY[0].y)}）${byY.length > 1 ? (Math.abs(byY.at(-1).y) < 0.0005 ? `，<b>${nm(byY.at(-1).i)}</b>大致持平` : `，${byY.at(-1).y < 0 ? '跌幅最大' : '漲幅最小'}為<b>${nm(byY.at(-1).i)}</b>（${pct(byY.at(-1).y)}）`) : ''}` : ''}。` : '樣本不足。', (byN.length ? (cityI < 0 ? '（縣市比較以六都為範圍；其他縣市交易組合變動大，中位數易失真。）' : '（漲跌幅僅比較近兩年各達 200 筆以上之行政區。）') : '') + (byN.length ? `交易最熱絡為${nm(byN[0].i)}，近 12 個月 ${fmt(byN[0].n)} 筆。點選下方各列可切換區域。` : '')); }
   $('#twSub').textContent = `近 12 個月｜${C.name}｜點選可切換區域${canYield ? '｜報酬率＝租金×12÷房價（近24月）' : ''}`;
   $('#twList').innerHTML = rows.map((r, k) => `<div class="it" data-i="${r.i}"><div class="rank">${k + 1}</div><div class="nm"><b>${nm(r.i)}</b><small>${fmt(r.n)} 筆${Number.isFinite(r.yd) ? `｜報酬率 ${(r.yd * 100).toFixed(2)}%` : ''}</small></div>${spark(r.sp)}<div class="vv"><b>${fmt(r.p, ST.cat === 'rent' ? 0 : 1)}</b><small class="${r.y >= 0 ? 'up' : 'down'}">${pct(r.y)}</small></div></div>`).join('') || '<div class="muted">無資料</div>';
   $$('#twList .it').forEach(el => el.onclick = () => { const i = +el.dataset.i; if (cityI < 0) { ST.city = i; ST.town = -1; } else { ST.city = cityI; ST.town = i; } ST.tab = 'home'; refresh(); window.scrollTo(0, 0); });
@@ -381,7 +503,7 @@ function town() {
 function reportList() {
   if (!REP) return; $('#rpSub').textContent = `資料截止 ${mLab(REP.cut)}｜點選查看圖表與報表`;
   const groups = {}; REP.list.forEach((r, k) => (groups[r.group] = groups[r.group] || []).push([r, k]));
-  $('#rpList').innerHTML = Object.entries(groups).map(([g, l]) => `<div class="gh">${g}</div>${l.map(([r, k]) => `<div class="rp" data-k="${k}"><b>${r.title}</b><span class="muted" style="font-size:12px">${r.unit || ''}</span></div>`).join('')}`).join('');
+  $('#rpList').innerHTML = Object.entries(groups).map(([g, l]) => `<div class="gh">${g}</div>${l.map(([r, k]) => `<div class="rp" data-k="${k}"><b>${r.title}</b><span class="muted" style="font-size:0.8rem">${r.unit || ''}</span></div>`).join('')}`).join('');
   $$('#rpList .rp').forEach(el => el.onclick = () => { ST.rp = +el.dataset.k; openReport(); });
 }
 function openReport() {
@@ -389,7 +511,7 @@ function openReport() {
   const body = $('#rpBody'); const isS = r.kind === 'series';
   let h = `<div class="sub">${esc(r.desc || '')}</div>`;
   if (isS || r.kind === 'band') h += `<div class="chips" style="margin:6px 0"><button class="chip ${ST.rpF === 'M' ? 'on' : ''}" data-f="M">月</button><button class="chip ${ST.rpF === 'Q' ? 'on' : ''}" data-f="Q">季</button>${isS && !r.noYoy ? `<span style="width:8px"></span><button class="chip ${ST.rpV === 'raw' ? 'on' : ''}" data-v="raw">原始值</button><button class="chip ${ST.rpV === 'yoy' ? 'on' : ''}" data-v="yoy">年增率</button>` : ''}</div>`;
-  if (isS) h += `<div class="chips" style="margin-bottom:6px">${REGIONS.map((n, k) => `<button class="chip ${ST.rpR.has(k) ? 'on' : ''}" data-r="${k}" style="${ST.rpR.has(k) ? `background:${RCOL[k]};color:#111` : ''}">${n}</button>`).join('')}</div>`;
+  if (isS) h += `<div class="chips" style="margin-bottom:6px">${REGIONS.map((n, k) => `<button class="chip ${ST.rpR.has(k) ? 'on' : ''}" data-r="${k}" style="${ST.rpR.has(k) ? `background:${RCOL[k]};color:#fff` : ''}">${n}</button>`).join('')}</div>`;
   if (r.kind === 'band') h += `<div class="chips" style="margin-bottom:6px">${REGIONS.slice(1).map((n, k) => `<button class="chip ${ST.bandReg === k + 1 ? 'on' : ''}" data-b="${k + 1}">${n}</button>`).join('')}</div>`;
   if (r.kind === 'fp') h += `<div class="chips" style="margin-bottom:6px">${REGIONS.map((n, k) => `<button class="chip ${ST.fpReg === k ? 'on' : ''}" data-p="${k}">${n === '新竹' ? '新竹縣市' : n}</button>`).join('')}</div>`;
   if (r.kind === 'town') h += `<div class="chips" style="margin-bottom:6px">${[[3, '近3個月'], [12, '近12個月'], [0, '全部']].map(([v, l]) => `<button class="chip ${ST.twWin === v ? 'on' : ''}" data-w="${v}">${l}</button>`).join('')}</div>`;
@@ -408,13 +530,13 @@ function openReport() {
     const S = r[ST.rpF] || r.Q; const yoy = ST.rpV === 'yoy' && !r.noYoy; const labs = [...new Set(S.cols.map(x => x.label))]; const many = labs.length > 1;
     const cols = S.cols.filter(x => ST.rpR.has(x.r)); const isCnt = !r.line && !yoy && r.unit !== '%' && !many;
     c.setOption(Object.assign(o, { grid: { left: 44, right: isCnt ? 40 : 10, top: 34, bottom: 46 }, dataZoom: [{ type: 'inside', start: S.labels.length > 24 ? 100 - 2400 / S.labels.length : 0 }, { type: 'slider', height: 14, bottom: 6 }], xAxis: ax(o, { type: 'category', data: S.labels, splitLine: { show: false } }),
-      yAxis: [ax(o, { type: 'value', scale: !isCnt }), ...(isCnt ? [ax(o, { type: 'value', splitLine: { show: false }, axisLabel: { color: cv('--muted'), fontSize: 10, formatter: v => v >= 10000 ? (v / 10000) + '萬' : v } })] : [])],
-      series: cols.map(x => { const d = (yoy ? x.y : x.v); const nm = REGIONS[x.r] + (many ? '・' + x.label : ''); return x.r === 0 && isCnt && cols.length > 1 ? { name: nm, type: 'bar', yAxisIndex: 1, data: d, itemStyle: { color: hexA('#e8ecff', .22) } } : { name: nm, type: 'line', smooth: true, showSymbol: false, data: d, lineStyle: { width: x.r === 0 ? 2.6 : 1.8, color: RCOL[x.r], type: many && x.label !== labs[0] ? 'dashed' : 'solid' }, itemStyle: { color: RCOL[x.r] } }; }) }), true);
+      yAxis: [ax(o, { type: 'value', scale: !isCnt }), ...(isCnt ? [ax(o, { type: 'value', splitLine: { show: false }, axisLabel: { color: cv('--muted'), fontSize: fz(10), formatter: v => v >= 10000 ? (v / 10000) + '萬' : v } })] : [])],
+      series: cols.map(x => { const d = (yoy ? x.y : x.v); const nm = REGIONS[x.r] + (many ? '・' + x.label : ''); return x.r === 0 && isCnt && cols.length > 1 ? { name: nm, type: 'bar', yAxisIndex: 1, data: d, itemStyle: { color: hexA('#7a8699', .25) } } : { name: nm, type: 'line', smooth: true, showSymbol: false, data: d, lineStyle: { width: x.r === 0 ? 2.6 : 1.8, color: RCOL[x.r], type: many && x.label !== labs[0] ? 'dashed' : 'solid' }, itemStyle: { color: RCOL[x.r] } }; }) }), true);
     const dec = S.cols.some(x => x.v.some(v => v != null && v % 1)) ? 2 : 0; const show = (S2) => S2.labels.map((l, k) => `<tr><td>${l}</td>${S2.cols.map(x => `<td>${fmt(yoy ? x.y && x.y[k] : x.v[k], yoy ? 2 : dec)}</td>`).join('')}</tr>`).join('');
-    $('#rpTbl').innerHTML = `<div class="tw" style="max-height:50vh"><table><tr><th>${ST.rpF === 'M' ? '月' : '季'}</th>${S.cols.map(x => `<th>${REGIONS[x.r]}${many ? '<br>' + x.label : ''}</th>`).join('')}</tr>${show({ labels: S.labels.slice().reverse(), cols: S.cols.map(x => ({ v: x.v.slice().reverse(), y: x.y && x.y.slice().reverse() })) })}${r.Y ? `<tr class="sep"><td colspan="${1 + S.cols.length}"><b>${r.Y.label}</b></td></tr>${show(r.Y.cols ? { labels: r.Y.labels.slice().reverse(), cols: r.Y.cols.map(x => ({ v: x.v.slice().reverse(), y: x.y && x.y.slice().reverse() })) } : r.Y)}` : ''}</table></div><div class="muted" style="font-size:11px;margin-top:4px">${yoy ? '年增率（%）' : '原始值'}，新資料在上</div>`;
+    $('#rpTbl').innerHTML = `<div class="tw" style="max-height:50vh"><table><tr><th>${ST.rpF === 'M' ? '月' : '季'}</th>${S.cols.map(x => `<th>${REGIONS[x.r]}${many ? '<br>' + x.label : ''}</th>`).join('')}</tr>${show({ labels: S.labels.slice().reverse(), cols: S.cols.map(x => ({ v: x.v.slice().reverse(), y: x.y && x.y.slice().reverse() })) })}${r.Y ? `<tr class="sep"><td colspan="${1 + S.cols.length}"><b>${r.Y.label}</b></td></tr>${show(r.Y.cols ? { labels: r.Y.labels.slice().reverse(), cols: r.Y.cols.map(x => ({ v: x.v.slice().reverse(), y: x.y && x.y.slice().reverse() })) } : r.Y)}` : ''}</table></div><div class="muted" style="font-size:0.7333rem;margin-top:4px">${yoy ? '年增率（%）' : '原始值'}，新資料在上</div>`;
   } else if (r.kind === 'band') {
     const B = r.bands[ST.rpF][ST.bandReg - 1]; const PAL = ['#1e3a8a', '#2563eb', '#22d3ee', '#2dd4bf', '#a3e635', '#facc15', '#f97316', '#ef4444'];
-    c.setOption(Object.assign(o, { grid: { left: 36, right: 10, top: 50, bottom: 46 }, legend: { ...o.legend, top: 0 }, dataZoom: [{ type: 'inside', start: B.keys.length > 24 ? 100 - 2400 / B.keys.length : 0 }, { type: 'slider', height: 14, bottom: 6 }], xAxis: ax(o, { type: 'category', data: B.keys }), yAxis: ax(o, { type: 'value', max: 100, axisLabel: { color: cv('--muted'), fontSize: 10, formatter: '{value}%' } }),
+    c.setOption(Object.assign(o, { grid: { left: 36, right: 10, top: 50, bottom: 46 }, legend: { ...o.legend, top: 0 }, dataZoom: [{ type: 'inside', start: B.keys.length > 24 ? 100 - 2400 / B.keys.length : 0 }, { type: 'slider', height: 14, bottom: 6 }], xAxis: ax(o, { type: 'category', data: B.keys }), yAxis: ax(o, { type: 'value', max: 100, axisLabel: { color: cv('--muted'), fontSize: fz(10), formatter: '{value}%' } }),
       series: B.labels.map((l, k) => ({ name: l, type: 'bar', stack: 'a', itemStyle: { color: PAL[Math.round(k * 7 / Math.max(1, B.labels.length - 1))] }, data: B.rows.map(row => { const t = row.reduce((a, b2) => a + b2, 0); return t ? +(row[k] / t * 100).toFixed(1) : 0; }) })) }), true);
     $('#rpTbl').innerHTML = `<div class="tw" style="max-height:50vh"><table><tr><th>期間</th>${B.labels.map(l => `<th>${l}</th>`).join('')}</tr>${B.keys.map((k2, j) => [k2, j]).reverse().map(([k2, j]) => `<tr><td>${k2}</td>${B.rows[j].map(v => `<td>${fmt(v)}</td>`).join('')}</tr>`).join('')}</table></div>`;
   } else if (r.kind === 'dur') {
@@ -424,15 +546,15 @@ function openReport() {
     $('#rpTbl').innerHTML = `<div class="tw"><table><tr><th>存續期間</th>${REGIONS.map(n => `<th>${n}</th>`).join('')}</tr>${r.dur.labels.map((l, k) => `<tr><td>${l}</td>${T[k].map(v => `<td>${fmt(v)}</td>`).join('')}</tr>`).join('')}</table></div>`;
   } else if (r.kind === 'fp') {
     const D = r.fp[ST.fpReg]; const pieces = [{ value: 0, color: '#1f2847', label: '0' }, { min: 1, max: 50, color: '#fde68a' }, { min: 51, max: 100, color: '#fbbf24' }, { min: 101, max: 130, color: '#f97316' }, { min: 131, max: 160, color: '#ef4444' }, { min: 161, color: '#991b1b' }];
-    c.setOption(Object.assign(o, { tooltip: { ...o.tooltip, trigger: 'item', formatter: p => `${D.cls[p.value[1]][1]}<br>${D.months[p.value[0]]} 解約：${p.value[2]} 筆` }, grid: { left: 110, right: 10, top: 36, bottom: 36 }, xAxis: ax(o, { type: 'category', data: D.months.map(m => m.slice(2)), axisLabel: { color: cv('--muted'), fontSize: 9, rotate: 60 } }),
-      yAxis: ax(o, { type: 'category', inverse: true, data: D.cls.map(x => x[1]), axisLabel: { color: cv('--muted'), fontSize: 10 } }), visualMap: { type: 'piecewise', pieces, orient: 'horizontal', top: 0, left: 0, itemWidth: 10, itemHeight: 8, textStyle: { color: cv('--muted'), fontSize: 9 } },
+    c.setOption(Object.assign(o, { tooltip: { ...o.tooltip, trigger: 'item', formatter: p => `${D.cls[p.value[1]][1]}<br>${D.months[p.value[0]]} 解約：${p.value[2]} 筆` }, grid: { left: 110, right: 10, top: 36, bottom: 36 }, xAxis: ax(o, { type: 'category', data: D.months.map(m => m.slice(2)), axisLabel: { color: cv('--muted'), fontSize: fz(9), rotate: 60 } }),
+      yAxis: ax(o, { type: 'category', inverse: true, data: D.cls.map(x => x[1]), axisLabel: { color: cv('--muted'), fontSize: fz(10) } }), visualMap: { type: 'piecewise', pieces, orient: 'horizontal', top: 0, left: 0, itemWidth: 10, itemHeight: 8, textStyle: { color: cv('--muted'), fontSize: fz(9) } },
       series: [{ type: 'heatmap', data: D.grid.flatMap((row, k) => row.map((v, j) => [j, k, v])), itemStyle: { borderColor: cv('--card'), borderWidth: 1 } }] }), true);
     const tot = D.months.map((_, j) => D.grid.reduce((s, row) => s + row[j], 0));
     $('#rpTbl').innerHTML = `<div class="tw"><table><tr><th>交易期間</th><th>合計</th><th>占比</th></tr>${D.cls.map((x, k) => { const s = D.grid[k].reduce((a, b2) => a + b2, 0); const all = tot.reduce((a, b2) => a + b2, 0); return `<tr><td>${x[0]} ${x[1]}</td><td>${fmt(s)}</td><td>${all ? (s / all * 100).toFixed(1) + '%' : '–'}</td></tr>`; }).join('')}</table></div>`;
   } else if (r.kind === 'town') {
     const rows = r.town[ST.twWin] || []; const top = rows.slice(0, 15);
     c.setOption(Object.assign(o, { legend: { show: false }, grid: { left: 90, right: 30, top: 10, bottom: 20 }, xAxis: ax(o, { type: 'value' }), yAxis: ax(o, { type: 'category', inverse: true, data: top.map(x => META.cities[META.towns[x[0]][0]][1].slice(0, 2) + META.towns[x[0]][1]) }),
-      series: [{ type: 'bar', data: top.map(x => x[1]), itemStyle: { color: '#fb7185', borderRadius: [0, 4, 4, 0] }, label: { show: true, position: 'right', color: cv('--muted'), fontSize: 10 } }] }), true);
+      series: [{ type: 'bar', data: top.map(x => x[1]), itemStyle: { color: '#12305a', borderRadius: [0, 4, 4, 0] }, label: { show: true, position: 'right', color: cv('--muted'), fontSize: fz(10) } }] }), true);
     $('#rpTbl').innerHTML = `<div class="list">${rows.map((x, k) => `<div class="it"><div class="rank">${k + 1}</div><div class="nm"><b>${META.towns[x[0]][1]}</b><small>${META.cities[META.towns[x[0]][0]][1]}</small></div><div class="vv"><b>${fmt(x[1])} 筆</b><small class="muted">${fmt(x[2], 2)} 億</small></div></div>`).join('')}</div>`;
   }
 }
