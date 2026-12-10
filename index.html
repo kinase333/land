@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="不動產分析">
-<meta name="version" content="行動版 v1.3">
+<meta name="version" content="行動版 v1.5">
 <title>不動產分析儀表板（行動版）</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
@@ -17,7 +17,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.heat/0.2.0/leaflet-heat.js"></script>
 <style>
 :root{--bg:#f2f4f7;--card:#ffffff;--card2:#eaedf2;--line:#d9dee6;--text:#1b2430;--muted:#566173;--ink:#12305a;--gold:#a8842c;--accent:#12305a;--accent2:#12305a;--up:#b3261e;--down:#1e7046;--warn:#9a5b00;--red:#c8372d;--green:#23864f;
-  --biz:#e2526f;--rent:#d97706;--sale:#0f9f8a;--remark:#6a4ce2;--font:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;--serif:"Noto Serif TC","Songti TC",serif;--safeb:env(safe-area-inset-bottom,0px);--safet:env(safe-area-inset-top,0px)}
+  --biz:#e2526f;--rent:#d97706;--sale:#0f9f8a;--remark:#6a4ce2;--font:"Times New Roman","標楷體","DFKai-SB","BiauKai","Kaiti TC","STKaiti",serif;--serif:"Times New Roman","標楷體","DFKai-SB","BiauKai","Kaiti TC","STKaiti",serif;--safeb:env(safe-area-inset-bottom,0px);--safet:env(safe-area-inset-top,0px)}
 :root[data-theme=dark]{--bg:#0f141b;--card:#161d27;--card2:#1e2733;--line:#2b3644;--text:#e8edf3;--muted:#9aa6b6;--ink:#c9d8ef;--gold:#d2b26a;--accent:#8fb3e8;--accent2:#8fb3e8;--up:#ff9d94;--down:#7fd6a2;--red:#e5675d;--green:#3fae6e}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{font-size:var(--fs,16px)}
@@ -152,6 +152,7 @@ nav#bn button{font-size:.8rem!important}
 .qr{display:grid;place-items:center;margin:.6rem auto .4rem;width:min(68vw,15rem);background:#fff;padding:.7rem;border-radius:12px;border:1px solid var(--line)}
 .qr svg{width:100%;height:auto;display:block}
 .url{font-size:.78rem;color:var(--muted);word-break:break-all;text-align:center;margin:.2rem 0 .8rem}
+.src{font-size:.8rem;color:var(--muted);line-height:1.65;margin:.2rem .3rem 1.2rem}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
 .btn2{border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:12px;padding:.7rem;font-weight:600;font-size:.95rem}
 .btn{font-size:.95rem}
@@ -184,6 +185,16 @@ nav#bn button{font-size:12.5px!important}
     <div class="card"><h3 id="tHpi">房價指數年增率</h3><div class="sub">與上年同季比較</div><div id="cHpi" class="chart"></div></div>
     <div class="card"><h3 id="tAff">房貸負擔率</h3><div class="sub">30% 以下可合理負擔、30～40% 略低、40～50% 偏低、50% 以上過低</div><div id="cAff" class="chart s"></div></div>
     <div class="card"><h3>選擇性信用管制措施沿革</h3><div class="sub">依時間逆序列示各波調整之貸款條件</div><div id="monWaves"></div></div>
+  </section>
+  <section class="view" id="v-pre">
+    <div class="brief" id="bPre"></div>
+    <div class="chips" id="preReg" style="margin:0 0 10px"></div>
+    <div class="card"><h3 id="tPreN">預售屋交易量</h3><div class="sub">住宅類預售屋買賣，依交易月份（實價登錄）</div><div id="cPreN" class="chart s"></div></div>
+    <div class="card"><h3 id="tPreP">預售屋成交單價</h3><div class="sub">二樓以上住宅中位單價（萬元／坪）</div><div id="cPreP" class="chart s"></div></div>
+    <div class="card"><h3 id="tPreC">預售屋解約件數</h3><div class="sub">依解約月份（住宅、房地）</div><div id="cPreC" class="chart s"></div></div>
+    <div class="card"><h3 id="tPreM">預售屋解約：交易年度 × 解約年度</h3><div class="sub">每列為交易年度、每欄為解約年度，數字為解約件數</div><div id="cPreM" class="chart t"></div></div>
+    <div class="card"><h3 id="tPreR">各交易年度累計解約率</h3><div class="sub">至今解約件數 ÷ 當年交易件數</div><div id="cPreR" class="chart s"></div></div>
+    <div class="src" id="preSrc"></div>
   </section>
   <section class="view" id="v-home">
     <div class="brief" id="bHome"></div>
@@ -234,7 +245,7 @@ const mLong = (m) => { const t = m + M0; return `${Math.floor(t / 12)}年${t % 1
 const FK = () => (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) / 16; const fz = (n) => Math.round(n * 1.15 * FK() * 10) / 10;
 const ST = { cat: 'biz', city: -1, town: -1, tab: 'mon', rng: 36, map: 'price', rp: null, rpF: 'Q', rpV: 'raw', rpR: new Set([0, 1, 2, 3, 4, 5, 6]), twSort: 'p', twWin: 12, fpReg: 0, bandReg: 1 };
 let META, AGG = {}, MAPD = {}, REM = null, REP = null, MON = null, PFX = 'data/';
-const APPVER = '行動版 v1.3';
+const APPVER = '行動版 v1.5';
 const fmt = (v, d = 0) => v == null || !Number.isFinite(v) ? '–' : v.toLocaleString('zh-TW', { minimumFractionDigits: d, maximumFractionDigits: d });
 const pct = (r, d = 1) => Number.isFinite(r) ? (r >= 0 ? '+' : '') + (r * 100).toFixed(d) + '%' : '–';
 const cv = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -278,7 +289,7 @@ function start() {
   $('#catSeg').innerHTML = Object.entries(CATS).map(([k, v]) => `<button data-c="${k}" style="--c:${v.c}" ${AGG[k] ? '' : 'disabled'}>${v.name}</button>`).join('');
   $$('#catSeg button').forEach(b => b.onclick = () => { ST.cat = b.dataset.c; refresh(); });
   const hasL = Object.keys(AGG).length > 0;
-  const tabs = [['mon', '監測'], ['home', '實價概況'], ['trend', '價格趨勢'], ['town', '行政區'], ['report', '例行報表'], ['map', '地圖']].filter(([k]) => k === 'mon' ? !!MON : k === 'report' ? !!REP : hasL);
+  const tabs = [['mon', '監測'], ['pre', '預售屋'], ['home', '實價概況'], ['trend', '價格趨勢'], ['town', '行政區'], ['report', '例行報表'], ['map', '地圖']].filter(([k]) => k === 'mon' ? !!MON : k === 'pre' ? !!(MON && MON.presale) : k === 'report' ? !!REP : hasL);
   $('#bn').innerHTML = tabs.map(([k, l]) => `<button data-t="${k}"><i class="nb"></i>${l}</button>`).join('');
   if (!tabs.find(t => t[0] === ST.tab)) ST.tab = tabs[0] ? tabs[0][0] : 'mon';
   $$('#bn button').forEach(b => b.onclick = () => { ST.tab = b.dataset.t; refresh(); window.scrollTo(0, 0); });
@@ -350,6 +361,41 @@ function monView() {
   $('#monWaves').innerHTML = (M.events || []).slice().reverse().map(e => `<div class="wave ${e.kind}"><b>${e.id}｜${esc(e.name)}</b> <span class="muted" style="font-size:0.8rem">${e.date}</span><ul>${e.changes.map(x => `<li><b>${esc(x.row)}</b>：${sh(x.now)}<br><span class="muted" style="font-size:0.8rem">原：${sh(x.old)}</span></li>`).join('')}</ul></div>`).join('');
 }
 
+/* ---------- 預售屋：交易與解約 ---------- */
+function preView() {
+  const P = MON && MON.presale; if (!P) return; const regs = P.regions || ['全國']; if (!regs.includes(ST.preReg)) ST.preReg = '全國';
+  const r = ST.preReg, ri = regs.indexOf(r);
+  $("#preReg").innerHTML = regs.map(n => `<button class="chip ${n === r ? "on" : ""}" data-r="${n}">${n}</button>`).join('');
+  $$('#preReg button').forEach(b => b.onclick = () => { ST.preReg = b.dataset.r; preView(); });
+  const vol = P.vol[ri], pr = P.price[ri], C = P.cohort && P.cohort[r], M = P.month && P.month[r];
+  const ym = (k) => { const [y, m] = k.split('-'); return `${+y - 1911}年${+m}月`; };
+  let lead = '';
+  if (vol && vol.data.length) { const l = vol.data.at(-1); const ly = vol.data.find(x => x[0] === `${+l[0].slice(0, 4) - 1}${l[0].slice(4)}`); lead += `${r}預售屋 ${ym(l[0])}交易 ${fmt(l[1])} 件${ly && ly[1] ? `，較上年同月${l[1] >= ly[1] ? '增加' : '減少'} ${fmt(Math.abs(l[1] / ly[1] - 1) * 100, 1)}%` : ''}。`; }
+  if (C) { const yi = C.years.length - 1; const n = C.rows.reduce((a, x) => a + (x.cancel[yi] || 0), 0); const n0 = C.rows.reduce((a, x) => a + (x.cancel[yi - 1] || 0), 0); lead += `${C.years[yi] - 1911}年至今解約 ${fmt(n)} 件（${C.years[yi] - 1912}年全年 ${fmt(n0)} 件）。`; }
+  brief('bPre', `預售屋交易與解約｜${r}`, lead || '尚無預售屋資料。');
+  const o0 = () => bo();
+  if (vol) { $('#tPreN').textContent = `${r}預售屋交易量`; lineChart('cPreN', [vol], { bar: true }); }
+  if (pr) { $('#tPreP').textContent = `${r}預售屋成交單價`; lineChart('cPreP', [pr]); }
+  if (M) { const d = M.filter(x => x[0] >= '2021-07'); $('#tPreC').textContent = `${r}預售屋解約件數`; lineChart('cPreC', [{ name: '解約件數', data: d }], { bar: true }); }
+  if (C) {
+    const ys = C.years, rows = C.rows; const data = []; let mx = 0;
+    rows.forEach((row) => row.cancel.forEach((v, j) => { if (ys[j] >= row.y) mx = Math.max(mx, v); }));
+    rows.forEach((row, i) => row.cancel.forEach((v, j) => { if (ys[j] >= row.y) data.push({ value: [j, i, v], label: { color: v > mx * 0.5 ? '#fff' : '#1a1a1a' } }); }));
+    $('#tPreM').textContent = `${r}預售屋解約：交易年度 × 解約年度`;
+    const o = o0(); ch('cPreM').setOption(Object.assign(o, { legend: { show: false }, grid: { left: 6, right: 6, top: 8, bottom: 8, containLabel: true },
+      tooltip: { trigger: 'item', confine: true, formatter: (p) => `${rows[p.value[1]].y} 年交易、${ys[p.value[0]]} 年解約<br><b>${fmt(p.value[2])}</b> 件` },
+      xAxis: { type: 'category', data: ys.map(y => `${y}\n解約`), axisLabel: { color: cv('--muted'), fontSize: fz(9.5), interval: 0, lineHeight: fz(13) }, axisTick: { show: false }, axisLine: { show: false }, splitLine: { show: false } },
+      yAxis: { type: 'category', data: rows.map(x => `${x.y} 交易`), inverse: true, axisLabel: { color: cv('--text'), fontSize: fz(10) }, axisTick: { show: false }, axisLine: { show: false }, splitLine: { show: false } },
+      visualMap: { show: false, min: 0, max: mx || 1, inRange: { color: ['#eef3f9', '#8fb0d6', '#12305a'] } },
+      series: [{ type: 'heatmap', data, label: { show: true, fontSize: fz(9.5), formatter: (p) => p.value[2] ? fmt(p.value[2]) : '' }, itemStyle: { borderColor: cv('--card'), borderWidth: 2, borderRadius: 3 } }] }), true);
+    const rate = rows.map(x => x.deals ? +(x.total / x.deals * 100).toFixed(2) : null);
+    const o2 = o0(); ch('cPreR').setOption(Object.assign(o2, { legend: { show: false }, grid: { left: 36, right: 8, top: 22, bottom: 24 }, xAxis: ax(o2, { type: 'category', data: rows.map(x => String(x.y)), splitLine: { show: false }, axisLabel: { interval: 0, color: cv('--muted'), fontSize: fz(10) } }), yAxis: ax(o2, { type: 'value', axisLabel: { formatter: '{value}%', color: cv('--muted'), fontSize: fz(10) } }),
+      tooltip: { trigger: 'axis', confine: true, formatter: (ps) => { const x = rows[ps[0].dataIndex]; return `${x.y} 年交易：解約 ${fmt(x.total)} 件／交易 ${fmt(x.deals)} 件<br><b>${ps[0].value}%</b>`; } },
+      series: [{ type: 'bar', data: rate, barMaxWidth: 22, itemStyle: { color: '#b3261e', borderRadius: [3, 3, 0, 0] }, label: { show: true, position: 'top', fontSize: fz(10), color: cv('--text'), formatter: '{c}%' } }] }), true);
+  }
+  $('#preSrc').textContent = `資料來源：${P.src}，解約資料至 ${P.cut.replace('-', '/')}；交易量、單價：${P.volSrc || '內政部不動產交易實價查詢服務網'}。2021 年自 7 月起（預售屋實價登錄自 2021 年 7 月起）。`;
+}
+
 /* ---------- 圖表共用 ---------- */
 const CH = {};
 function ch(id) { const el = document.getElementById(id); if (!el) return null; if (CH[id] && CH[id].getDom() === el) return CH[id]; if (CH[id]) CH[id].dispose(); CH[id] = echarts.init(el); return CH[id]; }
@@ -404,10 +450,10 @@ function refresh() {
   $$('#catSeg button').forEach(b => b.classList.toggle('on', b.dataset.c === ST.cat));
   $$('#bn button').forEach(b => b.classList.toggle('on', b.dataset.t === ST.tab));
   $$('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + ST.tab));
-  const isMon = ST.tab === 'mon'; $('#bar2').style.display = isMon ? 'none' : ''; $('#demo').style.display = META.demo && !isMon ? 'block' : 'none';
+  const isMon = ST.tab === 'mon' || ST.tab === 'pre'; $('#bar2').style.display = isMon ? 'none' : ''; $('#demo').style.display = META.demo && !isMon ? 'block' : 'none';
   if (!isMon) $('#btnArea').textContent = areaName();
-  const A = AGG[ST.cat]; $('#hsub').textContent = isMon ? (MON ? `評估季別 ${qLong(MON.latestQ)}` : APPVER) : A ? `${CATS[ST.cat].name}｜資料至 ${mLong(lastM(A))}` : APPVER;
-  try { ({ mon: monView, home: home, trend: trend, town: town, report: reportList, map: mapView })[ST.tab](); } catch (e) { console.error(e); }
+  const A = AGG[ST.cat]; $('#hsub').textContent = ST.tab === 'pre' && MON && MON.presale ? `預售屋｜解約資料至 ${MON.presale.cut.replace('-', '/')}` : isMon ? (MON ? `評估季別 ${qLong(MON.latestQ)}` : APPVER) : A ? `${CATS[ST.cat].name}｜資料至 ${mLong(lastM(A))}` : APPVER;
+  try { ({ mon: monView, pre: preView, home: home, trend: trend, town: town, report: reportList, map: mapView })[ST.tab](); } catch (e) { console.error(e); }
   setTimeout(() => Object.values(CH).forEach(c => c.resize()), 50);
 }
 function series(A, key, L, g) { return A[key][L].med[g]; }
