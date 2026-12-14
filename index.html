@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="不動產分析">
-<meta name="version" content="行動版 v1.8">
+<meta name="version" content="行動版 v2.4">
 <title>不動產分析儀表板（行動版）</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
@@ -155,7 +155,7 @@ nav#bn button{font-size:.8rem!important}
 .sech{font-size:1.15rem;margin:1.4rem .2rem .6rem;font-family:var(--serif)}
 .cnper{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
 .msel{font:inherit;font-size:.95rem;padding:.35rem .5rem;border:1px solid var(--line);border-radius:.6rem;background:var(--card);color:var(--text)}
-#grT td.l,#grT th.l{text-align:left}#grT tr.sub td{color:var(--muted);font-size:.85em}#grT th{cursor:pointer;white-space:nowrap}
+#grT td.l,#grT th.l{text-align:left}#grT,#pjT{width:100%;table-layout:fixed;font-size:.9rem}#grT th,#grT td,#pjT th,#pjT td{white-space:normal;word-break:break-all;padding:.45rem .3rem}#grT th:first-child,#pjT th:first-child{width:44%}#grT th:not(:first-child),#pjT th:not(:first-child){font-size:.85em}#grT tr.sub td{color:var(--muted);font-size:.85em}#grT th{cursor:pointer;white-space:nowrap}
 .src{font-size:.8rem;color:var(--muted);line-height:1.65;margin:.2rem .3rem 1.2rem}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
 .btn2{border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:12px;padding:.7rem;font-weight:600;font-size:.95rem}
@@ -192,10 +192,9 @@ nav#bn button{font-size:12.5px!important}
   </section>
   <section class="view" id="v-pre">
     <div class="brief" id="bPre"></div>
-    <div class="chips" id="preReg" style="margin:0 0 10px"></div>
+    <div class="cnper" style="margin:0 0 10px"><span class="muted">地區</span><select class="msel" id="preReg"></select></div>
     <div class="card"><h3 id="tPreN">預售屋交易量</h3><div class="sub">住宅類預售屋買賣，依交易月份（實價登錄）</div><div id="cPreN" class="chart s"></div></div>
     <div class="card"><h3 id="tPreP">預售屋成交單價</h3><div class="sub">二樓以上住宅中位單價（萬元／坪）</div><div id="cPreP" class="chart s"></div></div>
-    <div class="card"><h3 id="tPreC">預售屋解約件數</h3><div class="sub">依解約月份（住宅、房地）</div><div id="cPreC" class="chart s"></div></div>
     <div class="card"><h3 id="tPreM">預售屋解約：交易年度 × 解約年度</h3><div class="sub">由下而上為交易年度（2021 至今）、每欄為解約年度，數字為解約件數</div><div id="cPreM" class="chart t"></div></div>
     <div class="card"><h3 id="tPreR">各交易年度累計解約率</h3><div class="sub">至今解約件數 ÷ 當年交易件數</div><div id="cPreR" class="chart s"></div></div>
     <div class="src" id="preSrc"></div>
@@ -213,6 +212,12 @@ nav#bn button{font-size:12.5px!important}
       <div class="card"><div class="cnper"><select class="msel" id="grY"></select><select class="msel" id="grTop"><option value="20">前 20 名</option><option value="50">前 50 名</option><option value="200">全部</option></select></div>
         <div class="sub">點選表頭排序（再點一次反向），點選集團展開建設公司。解約率＝解約件數 ÷ 交易件數。</div>
         <div class="tw" style="max-height:70vh"><table id="grT"></table></div></div>
+    </div>
+    <div id="pjBox" hidden>
+      <h3 class="sech">建案解約排行</h3>
+      <div class="card"><div class="cnper"><select class="msel" id="pjY"></select><select class="msel" id="pjC"></select><select class="msel" id="pjTop"><option value="20">前 20 名</option><option value="50">前 50 名</option><option value="500">全部</option></select></div>
+        <div class="sub">點選表頭排序（再點一次反向），點選建案顯示建設公司與集團。解約率＝解約件數 ÷ 交易件數。</div>
+        <div class="tw" style="max-height:70vh"><table id="pjT"></table></div></div>
     </div>
   </section>
   <section class="view" id="v-home">
@@ -264,7 +269,7 @@ const mLong = (m) => { const t = m + M0; return `${Math.floor(t / 12)}年${t % 1
 const FK = () => (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) / 16; const fz = (n) => Math.round(n * 1.15 * FK() * 10) / 10;
 const ST = { cat: 'biz', city: -1, town: -1, tab: 'pre', rng: 36, map: 'price', rp: null, rpF: 'Q', rpV: 'raw', rpR: new Set([0, 1, 2, 3, 4, 5, 6]), twSort: 'p', twWin: 12, fpReg: 0, bandReg: 1 };
 let META, AGG = {}, MAPD = {}, REM = null, REP = null, MON = null, CAN = null, PFX = 'data/';
-const APPVER = '行動版 v1.8';
+const APPVER = '行動版 v2.4';
 const fmt = (v, d = 0) => v == null || !Number.isFinite(v) ? '–' : v.toLocaleString('zh-TW', { minimumFractionDigits: d, maximumFractionDigits: d });
 const pct = (r, d = 1) => Number.isFinite(r) ? (r >= 0 ? '+' : '') + (r * 100).toFixed(d) + '%' : '–';
 const cv = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -356,7 +361,7 @@ function lineChart(id, list, o2) {
   const xs = [...new Set(list.flatMap(s => s.data.map(d => d[0])))].sort(); const o = bo();
   const C = ['#257de0', '#f47230', '#00b894', '#f2a600', '#6a4ce2'];
   const mk = evLines(o, xs); if (o2 && o2.y != null) mk.data.push({ yAxis: o2.y, label: { formatter: o2.yl || '', color: cv('--up'), fontSize: fz(10), position: 'insideEndTop' }, lineStyle: { color: cv('--red'), type: 'solid', width: 1.2 } });
-  ch(id).setOption(Object.assign(o, { legend: { ...o.legend, show: list.length > 1 }, grid: { left: 40, right: 10, top: list.length > 1 ? 30 : 16, bottom: 24 }, xAxis: ax(o, { type: 'category', data: xs.map(x => x.includes('Q') ? x : x.replace('-', '/')), splitLine: { show: false } }),
+  ch(id).setOption(Object.assign(o, { legend: { ...o.legend, show: list.length > 1 }, grid: { left: 6, right: 10, top: list.length > 1 ? 30 : 16, bottom: 6, containLabel: true }, xAxis: ax(o, { type: 'category', data: xs.map(x => x.includes('Q') ? x : x.replace('-', '/')), splitLine: { show: false } }),
     yAxis: ax(o, { type: 'value', scale: true }), series: list.map((s, i) => { const m = new Map(s.data); return { name: s.name, type: o2 && o2.bar ? 'bar' : 'line', showSymbol: false, data: xs.map(x => m.get(x) ?? null), lineStyle: { width: 2, color: C[i] }, itemStyle: { color: C[i] }, barMaxWidth: 8, markLine: i === 0 ? mk : undefined }; }) }), true);
 }
 function monView() {
@@ -430,6 +435,22 @@ function cnView() {
   ch('cCn4').setOption(Object.assign(o4, { legend: { show: S.mode === 'per', top: 0, type: 'scroll', textStyle: { color: cv('--muted'), fontSize: fz(10) } }, grid: { left: 8, right: 8, top: S.mode === 'per' ? 30 : 20, bottom: 6, containLabel: true }, tooltip: { trigger: 'axis', confine: true, axisPointer: { type: 'shadow' } },
     xAxis: ax(o4, { type: 'category', data: regs, axisLabel: { interval: 0, rotate: regs.length > 5 ? 40 : 0, color: cv('--text'), fontSize: fz(10.5) } }), yAxis: ax(o4, { type: 'value', name: '天數' }), series }), true);
 }
+function pjView() {
+  const L0 = CAN && CAN.groups && CAN.groups.projects; $('#pjBox').hidden = !(L0 && L0.length); if (!L0 || !L0.length) return;
+  const G = CAN.groups; const S = ST.pj = ST.pj || { y: '', c: '全國', sort: 'cn', dir: -1, top: 20, open: new Set() };
+  $('#pjY').innerHTML = `<option value="">全部解約年度</option>` + G.years.map(y => `<option value="${y}" ${String(y) === String(S.y) ? 'selected' : ''}>${y} 年解約</option>`).join('');
+  const cs = ['全國', ...new Set(L0.map(z => z.city))]; $('#pjC').innerHTML = cs.map(n => `<option ${n === S.c ? 'selected' : ''}>${n}</option>`).join('');
+  $('#pjY').onchange = (e) => { S.y = e.target.value; pjView(); }; $('#pjC').onchange = (e) => { S.c = e.target.value; pjView(); }; $('#pjTop').value = String(S.top); $('#pjTop').onchange = (e) => { S.top = +e.target.value; pjView(); };
+  const cnOf = (a) => S.y ? (a.cn[S.y] || 0) : Object.values(a.cn).reduce((x, y) => x + y, 0);
+  const key = { p: a => a.p, n: a => a.n, cn: cnOf, cr: a => a.n >= 20 ? cnOf(a) / a.n : -1 }[S.sort];
+  const L = L0.filter(z => S.c === '全國' || z.city === S.c).filter(z => cnOf(z) > 0 || S.sort !== 'cn').slice().sort((a, b) => { const x = key(a), y = key(b); return typeof x === 'string' ? -S.dir * x.localeCompare(y, 'zh-Hant') : (S.dir === -1 ? y - x : x - y); }).slice(0, S.top);
+  const cols = [['p', '建案', 'l'], ['n', '交易'], ['cn', '解約'], ['cr', '解約率%']];
+  $('#pjT').innerHTML = `<tr>${cols.map(([k, n, c]) => `<th class="${c || ''}" data-k="${k}">${n}${S.sort === k ? (S.dir === -1 ? '▼' : '▲') : ''}</th>`).join('')}</tr>` + L.map((z, k) => { const cn = cnOf(z); const id = z.city + '|' + z.p;
+    return `<tr class="pjR" data-id="${esc(id)}"><td class="l">${k + 1}. ${esc(z.p)}<br><span class="muted" style="font-size:.8em">${esc(z.city + z.town)}</span></td><td>${fmt(z.n)}</td><td><b>${fmt(cn)}</b></td><td>${z.n ? (cn / z.n * 100).toFixed(2) : '–'}${z.n < 20 ? '*' : ''}</td></tr>` +
+      (S.open.has(id) ? `<tr class="sub"><td class="l" colspan="4">建設公司：${esc(z.co)}　集團：${esc(z.g)}</td></tr>` : ''); }).join('') + `<tr class="sub"><td class="l" colspan="4">* 交易件數未達 20 件，解約率僅供參考，依解約率排序時列於最後。僅列有解約之建案（前 500 案）。</td></tr>`;
+  $$('#pjT th').forEach(th => th.onclick = () => { const k = th.dataset.k; if (S.sort === k) S.dir = -S.dir; else { S.sort = k; S.dir = k === 'p' ? 1 : -1; } pjView(); });
+  $$('#pjT tr.pjR').forEach(tr => tr.onclick = () => { const id = tr.dataset.id; S.open.has(id) ? S.open.delete(id) : S.open.add(id); pjView(); });
+}
 function grView() {
   const G = CAN && CAN.groups; $('#grBox').hidden = !G; if (!G) return;
   const S = ST.gr = ST.gr || { y: '', sort: 'cn', dir: -1, top: 20, open: new Set() };
@@ -448,11 +469,11 @@ function grView() {
 
 /* ---------- 預售屋：交易與解約 ---------- */
 function preView() {
-  try { cnView(); grView(); } catch (e) { console.error(e); }
+  try { cnView(); grView(); pjView(); } catch (e) { console.error(e); }
   const P = MON && MON.presale; if (!P) return; const regs = [...new Set([...(P.regions || ['全國']), ...Object.keys(P.cohort || {})])]; if (!regs.includes(ST.preReg)) ST.preReg = '全國';
   const r = ST.preReg, ri = (P.regions || []).indexOf(r);
-  $("#preReg").innerHTML = regs.map(n => `<button class="chip ${n === r ? "on" : ""}" data-r="${n}">${n}</button>`).join('');
-  $$('#preReg button').forEach(b => b.onclick = () => { ST.preReg = b.dataset.r; preView(); });
+  $('#preReg').innerHTML = regs.map(n => `<option ${n === r ? 'selected' : ''}>${n}</option>`).join('');
+  $('#preReg').onchange = (e) => { ST.preReg = e.target.value; preView(); };
   const vol = P.vol[ri], pr = P.price[ri], C = P.cohort && P.cohort[r], M = P.month && P.month[r];
   const ym = (k) => { const [y, m] = k.split('-'); return `${+y - 1911}年${+m}月`; };
   let lead = '';
