@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="不動產分析">
-<meta name="version" content="行動版 v1.7">
+<meta name="version" content="行動版 v1.8">
 <title>不動產分析儀表板（行動版）</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
@@ -152,6 +152,10 @@ nav#bn button{font-size:.8rem!important}
 .qr{display:grid;place-items:center;margin:.6rem auto .4rem;width:min(68vw,15rem);background:#fff;padding:.7rem;border-radius:12px;border:1px solid var(--line)}
 .qr svg{width:100%;height:auto;display:block}
 .url{font-size:.78rem;color:var(--muted);word-break:break-all;text-align:center;margin:.2rem 0 .8rem}
+.sech{font-size:1.15rem;margin:1.4rem .2rem .6rem;font-family:var(--serif)}
+.cnper{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+.msel{font:inherit;font-size:.95rem;padding:.35rem .5rem;border:1px solid var(--line);border-radius:.6rem;background:var(--card);color:var(--text)}
+#grT td.l,#grT th.l{text-align:left}#grT tr.sub td{color:var(--muted);font-size:.85em}#grT th{cursor:pointer;white-space:nowrap}
 .src{font-size:.8rem;color:var(--muted);line-height:1.65;margin:.2rem .3rem 1.2rem}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
 .btn2{border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:12px;padding:.7rem;font-weight:600;font-size:.95rem}
@@ -195,6 +199,21 @@ nav#bn button{font-size:12.5px!important}
     <div class="card"><h3 id="tPreM">預售屋解約：交易年度 × 解約年度</h3><div class="sub">由下而上為交易年度（2021 至今）、每欄為解約年度，數字為解約件數</div><div id="cPreM" class="chart t"></div></div>
     <div class="card"><h3 id="tPreR">各交易年度累計解約率</h3><div class="sub">至今解約件數 ÷ 當年交易件數</div><div id="cPreR" class="chart s"></div></div>
     <div class="src" id="preSrc"></div>
+    <div id="cnBox" hidden>
+      <h3 class="sech">解約件數與持有期間</h3>
+      <div class="card"><div class="cnper"><div class="seg" id="cnU"><button data-u="m">月資料</button><button data-u="q">季資料</button></div>
+        <select class="msel" id="cn0"></select><span>～</span><select class="msel" id="cn1"></select></div><div class="sub" id="cnNote"></div></div>
+      <div class="card"><h3 id="tCn1"></h3><div id="cCn1" class="chart s"></div></div>
+      <div class="card"><h3 id="tCn2"></h3><select class="msel" id="cnCity" style="margin:4px 0"></select><div id="cCn2" class="chart t"></div></div>
+      <div class="card"><h3 id="tCn3"></h3><div id="cCn3" class="chart s"></div></div>
+      <div class="card"><h3 id="tCn4"></h3><div class="chips" id="cnRegs"></div><div class="seg" id="cnMode" style="margin:6px 0;display:inline-flex"><button data-m="reg">整段期間</button><button data-m="per">按月／季並列</button></div><div id="cCn4" class="chart t"></div></div>
+    </div>
+    <div id="grBox" hidden>
+      <h3 class="sech">集團解約排行</h3>
+      <div class="card"><div class="cnper"><select class="msel" id="grY"></select><select class="msel" id="grTop"><option value="20">前 20 名</option><option value="50">前 50 名</option><option value="200">全部</option></select></div>
+        <div class="sub">點選表頭排序（再點一次反向），點選集團展開建設公司。解約率＝解約件數 ÷ 交易件數。</div>
+        <div class="tw" style="max-height:70vh"><table id="grT"></table></div></div>
+    </div>
   </section>
   <section class="view" id="v-home">
     <div class="brief" id="bHome"></div>
@@ -243,9 +262,9 @@ const M0 = 1200; const mLab = (m) => { const t = m + M0; return `${Math.floor(t 
 const qLong = (q) => { const m = String(q || '').match(/^(\d{4})Q(\d)$/); return m ? `${+m[1] - 1911}年第${m[2]}季` : q; };
 const mLong = (m) => { const t = m + M0; return `${Math.floor(t / 12)}年${t % 12 + 1}月`; };
 const FK = () => (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) / 16; const fz = (n) => Math.round(n * 1.15 * FK() * 10) / 10;
-const ST = { cat: 'biz', city: -1, town: -1, tab: 'mon', rng: 36, map: 'price', rp: null, rpF: 'Q', rpV: 'raw', rpR: new Set([0, 1, 2, 3, 4, 5, 6]), twSort: 'p', twWin: 12, fpReg: 0, bandReg: 1 };
-let META, AGG = {}, MAPD = {}, REM = null, REP = null, MON = null, PFX = 'data/';
-const APPVER = '行動版 v1.7';
+const ST = { cat: 'biz', city: -1, town: -1, tab: 'pre', rng: 36, map: 'price', rp: null, rpF: 'Q', rpV: 'raw', rpR: new Set([0, 1, 2, 3, 4, 5, 6]), twSort: 'p', twWin: 12, fpReg: 0, bandReg: 1 };
+let META, AGG = {}, MAPD = {}, REM = null, REP = null, MON = null, CAN = null, PFX = 'data/';
+const APPVER = '行動版 v1.8';
 const fmt = (v, d = 0) => v == null || !Number.isFinite(v) ? '–' : v.toLocaleString('zh-TW', { minimumFractionDigits: d, maximumFractionDigits: d });
 const pct = (r, d = 1) => Number.isFinite(r) ? (r >= 0 ? '+' : '') + (r * 100).toFixed(d) + '%' : '–';
 const cv = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -267,16 +286,16 @@ async function boot() {
   }
   META = META || { files: [], cats: {}, cities: [], towns: [], fonts: [] };
   const fp = (f) => PFX === 'data/' ? f : f.replace(/^data\//, PFX);
-  const want = (META.files || []).filter(f => /agg_|reports|remark/.test(f));
+  const want = (META.files || []).filter(f => /agg_|reports|remark|cancel/.test(f));
   const got = await Promise.all(want.map(f => getJSON(fp(f)).then(j => [f, j]).catch(() => [f, null])));
-  for (const [f, j] of got) { if (!j) continue; if (f.includes('agg_')) AGG[j.cat] = j; else if (f.includes('reports')) REP = j; else if (f.includes('remark')) REM = j; }
+  for (const [f, j] of got) { if (!j) continue; if (f.includes('agg_')) AGG[j.cat] = j; else if (f.includes('reports')) REP = j; else if (f.includes('remark')) REM = j; else if (f.includes('cancel')) CAN = j; }
   start();
 }
 $('#pick').onchange = async (e) => {
   const fs = Array.from(e.target.files); const rd = async (n) => { const f = fs.find(x => x.webkitRelativePath.endsWith(n)); return f ? JSON.parse(await f.text()) : null; };
   META = await rd('data/meta.json'); MON = await rd('data/monitor.json'); if (!META && !MON) { $('#boot').insertAdjacentHTML('beforeend', '<p class="muted">所選資料夾內無 data/meta.json。</p>'); return; }
   META = META || { files: [], cats: {}, cities: [], towns: [], fonts: [] };
-  for (const f of META.files) { const j = await rd(f); if (!j) continue; if (f.includes('agg_')) AGG[j.cat] = j; else if (f.includes('reports')) REP = j; else if (f.includes('remark')) REM = j; else if (f.includes('map_')) MAPD[j.cat] = j; }
+  for (const f of META.files) { const j = await rd(f); if (!j) continue; if (f.includes('agg_')) AGG[j.cat] = j; else if (f.includes('reports')) REP = j; else if (f.includes('remark')) REM = j; else if (f.includes('cancel')) CAN = j; else if (f.includes('map_')) MAPD[j.cat] = j; }
   start();
 };
 function start() {
@@ -289,7 +308,7 @@ function start() {
   $('#catSeg').innerHTML = Object.entries(CATS).map(([k, v]) => `<button data-c="${k}" style="--c:${v.c}" ${AGG[k] ? '' : 'disabled'}>${v.name}</button>`).join('');
   $$('#catSeg button').forEach(b => b.onclick = () => { ST.cat = b.dataset.c; refresh(); });
   const hasL = Object.keys(AGG).length > 0;
-  const tabs = [['mon', '監測'], ['pre', '預售屋'], ['home', '實價概況'], ['trend', '價格趨勢'], ['town', '行政區'], ['report', '統計圖表'], ['map', '地圖']].filter(([k]) => k === 'mon' ? !!MON : k === 'pre' ? !!(MON && MON.presale) : k === 'report' ? !!REP : hasL);
+  const tabs = [['pre', '預售屋'], ['home', '實價概況'], ['trend', '價格趨勢'], ['town', '行政區'], ['mon', '監測'], ['report', '統計圖表'], ['map', '地圖']].filter(([k]) => k === 'mon' ? !!MON : k === 'pre' ? !!((MON && MON.presale) || CAN) : k === 'report' ? !!REP : hasL);
   $('#bn').innerHTML = tabs.map(([k, l]) => `<button data-t="${k}"><i class="nb"></i>${l}</button>`).join('');
   if (!tabs.find(t => t[0] === ST.tab)) ST.tab = tabs[0] ? tabs[0][0] : 'mon';
   $$('#bn button').forEach(b => b.onclick = () => { ST.tab = b.dataset.t; refresh(); window.scrollTo(0, 0); });
@@ -361,10 +380,77 @@ function monView() {
   $('#monWaves').innerHTML = (M.events || []).slice().reverse().map(e => `<div class="wave ${e.kind}"><b>${e.id}｜${esc(e.name)}</b> <span class="muted" style="font-size:0.8rem">${e.date}</span><ul>${e.changes.map(x => `<li><b>${esc(x.row)}</b>：${sh(x.now)}<br><span class="muted" style="font-size:0.8rem">原：${sh(x.old)}</span></li>`).join('')}</ul></div>`).join('');
 }
 
+/* ---------- 預售屋：解約件數與持有期間、集團解約排行 ---------- */
+const CNCOL = { '全國': '#4a5568', '臺北市': '#3d6a9e', '新北市': '#5e8f72', '桃園市': '#c4935a', '新竹縣市': '#8a7bb0', '臺中市': '#b8675f', '臺南市': '#a8964f', '高雄市': '#4f9aa3' };
+const CNPAL = ['#3d6a9e', '#c4935a', '#5e8f72', '#b8675f', '#8a7bb0', '#4f9aa3', '#a8964f', '#7d6b5d', '#6b7f99', '#a07088', '#7f9a55', '#4a5568'];
+const rocQ = (lab) => { const [y, m] = lab.split('/').map(Number); return `${y}Q${Math.floor((m - 1) / 3) + 1}`; };
+function cnView() {
+  const C = CAN; $('#cnBox').hidden = !C; if (!C) return;
+  const M = C.months, NM = M.length; const qs = [...new Set(M.map(rocQ))];
+  // 只列完整季
+  const lastLab = M[NM - 1]; const lm = +lastLab.split('/')[1]; const qFull = lm % 3 === 0 ? qs : qs.slice(0, -1);
+  const S = ST.cn = ST.cn || { u: 'm', m0: Math.max(0, NM - 12), m1: NM - 1, q0: Math.max(0, qFull.length - 3), q1: qFull.length - 1, city: '全國', regs: C.regions.slice(), mode: 'reg' };
+  const labs = S.u === 'm' ? M : qFull; const i0 = S.u === 'm' ? S.m0 : S.q0, i1 = S.u === 'm' ? S.m1 : S.q1;
+  $$('#cnU button').forEach(b => { b.classList.toggle('on', b.dataset.u === S.u); b.onclick = () => { S.u = b.dataset.u; cnView(); }; });
+  $('#cn0').innerHTML = labs.map((l, k) => `<option value="${k}" ${k === i0 ? 'selected' : ''}>${l}</option>`).join('');
+  $('#cn1').innerHTML = labs.map((l, k) => `<option value="${k}" ${k === i1 ? 'selected' : ''}>${l}</option>`).join('');
+  const setR = (a, b) => { if (a > b) [a, b] = [b, a]; if (S.u === 'm') { S.m0 = a; S.m1 = b; } else { S.q0 = a; S.q1 = b; } cnView(); };
+  $('#cn0').onchange = (e) => setR(+e.target.value, i1); $('#cn1').onchange = (e) => setR(i0, +e.target.value);
+  const per = labs.slice(i0, i1 + 1); const inPer = (mi) => S.u === 'm' ? mi >= i0 && mi <= i1 : per.includes(rocQ(M[mi]));
+  const pk = (mi) => S.u === 'm' ? M[mi] : rocQ(M[mi]); const pTxt = `${labs[i0]}～${labs[i1]}`;
+  $('#cnNote').textContent = `${C.note}；資料至 ${lastLab}。`;
+  const sumR = (r) => C.cnt[r].reduce((a, v, mi) => a + (inPer(mi) ? v : 0), 0);
+  const REG = C.regions; const R7 = REG.slice(1);
+  const barO = (cats, vals, cols, horiz) => { const o = bo(); return Object.assign(o, { legend: { show: false }, grid: { left: 8, right: horiz ? 40 : 8, top: 22, bottom: 6, containLabel: true }, tooltip: { trigger: 'axis', confine: true, axisPointer: { type: 'shadow' } },
+    [horiz ? 'yAxis' : 'xAxis']: ax(o, { type: 'category', data: cats, axisLabel: { interval: 0, rotate: !horiz && cats.length > 7 ? 40 : 0, color: cv('--text'), fontSize: fz(10.5) } }), [horiz ? 'xAxis' : 'yAxis']: ax(o, { type: 'value' }),
+    series: [{ type: 'bar', barMaxWidth: horiz ? 14 : 26, data: vals.map((v, k) => ({ value: v, itemStyle: { color: Array.isArray(cols) ? cols[k] : cols, borderRadius: horiz ? [0, 3, 3, 0] : [3, 3, 0, 0] } })), label: { show: true, position: horiz ? 'right' : 'top', fontSize: fz(10), color: cv('--text'), formatter: (p) => fmt(p.value) } }] }); };
+  // ①
+  $('#tCn1').textContent = `六都及新竹縣市解約件數（${pTxt}）`;
+  ch('cCn1').setOption(barO(R7, R7.map((n, k) => sumR(k + 1)), R7.map(n => CNCOL[n])), true);
+  // ②
+  const cities = ['全國', ...[...new Set(C.towns.map(t => t[0]))]]; if (!cities.includes(S.city)) S.city = '全國';
+  $('#cnCity').innerHTML = cities.map(n => `<option ${n === S.city ? 'selected' : ''}>${n}</option>`).join(''); $('#cnCity').onchange = (e) => { S.city = e.target.value; cnView(); };
+  const T = C.towns.filter(t => S.city === '全國' || t[0] === S.city).map(t => [S.city === '全國' ? t[0] + t[1] : t[1], t[2].reduce((a, [mi, n]) => a + (inPer(mi) ? n : 0), 0), t[0]]).filter(t => t[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 20).reverse();
+  $('#tCn2').textContent = `${S.city}行政區解約件數排序（${pTxt}，前 20 名）`; $('#cCn2').style.height = Math.max(240, T.length * 22 + 40) + 'px'; ch('cCn2').resize();
+  ch('cCn2').setOption(barO(T.map(t => t[0]), T.map(t => t[1]), T.map(t => CNCOL[/新竹/.test(t[2]) ? '新竹縣市' : t[2]] || '#7f8c8d'), true), true);
+  // ③
+  const keys = per; const v3 = keys.map(k => C.cnt[0].reduce((a, v, mi) => a + (pk(mi) === k ? v : 0), 0));
+  $('#tCn3').textContent = `全國解約件數（依${S.u === 'm' ? '月' : '季'}，${pTxt}）`;
+  ch('cCn3').setOption(barO(keys, v3, CNCOL['全國']), true);
+  // ④
+  $('#cnRegs').innerHTML = REG.map(n => `<button class="chip ${S.regs.includes(n) ? 'on' : ''}" data-r="${n}">${n}</button>`).join('');
+  $$('#cnRegs button').forEach(b => b.onclick = () => { const n = b.dataset.r; S.regs = S.regs.includes(n) ? S.regs.filter(x => x !== n) : REG.filter(x => x === n || S.regs.includes(x)); cnView(); });
+  $$('#cnMode button').forEach(b => { b.classList.toggle('on', b.dataset.m === S.mode); b.onclick = () => { S.mode = b.dataset.m; cnView(); }; });
+  const regs = S.regs.length ? S.regs : ['全國']; const ri = (n) => REG.indexOf(n);
+  const avgR = (r, f) => { let s = 0, n = 0; C.hs[r].forEach((v, mi) => { if (f(mi)) { s += v; n += C.hn[r][mi]; } }); return n ? Math.round(s / n) : null; };
+  $('#tCn4').textContent = `解約持有期間：平均天數（${pTxt}）`;
+  const o4 = bo(); let series;
+  if (S.mode === 'reg') series = [{ name: '平均天數', type: 'bar', barMaxWidth: 26, data: regs.map(n => ({ value: avgR(ri(n), inPer), itemStyle: { color: CNCOL[n], borderRadius: [3, 3, 0, 0] } })), label: { show: true, position: 'top', fontSize: fz(10), color: cv('--text'), formatter: (p) => p.value == null ? '' : fmt(p.value) } }];
+  else series = keys.map((k, j) => ({ name: k, type: 'bar', barMaxWidth: 14, data: regs.map(n => avgR(ri(n), (mi) => inPer(mi) && pk(mi) === k)), itemStyle: { color: CNPAL[j % CNPAL.length], borderRadius: [2, 2, 0, 0] }, label: { show: keys.length <= 3, position: 'top', fontSize: fz(9), color: cv('--text') } }));
+  ch('cCn4').setOption(Object.assign(o4, { legend: { show: S.mode === 'per', top: 0, type: 'scroll', textStyle: { color: cv('--muted'), fontSize: fz(10) } }, grid: { left: 8, right: 8, top: S.mode === 'per' ? 30 : 20, bottom: 6, containLabel: true }, tooltip: { trigger: 'axis', confine: true, axisPointer: { type: 'shadow' } },
+    xAxis: ax(o4, { type: 'category', data: regs, axisLabel: { interval: 0, rotate: regs.length > 5 ? 40 : 0, color: cv('--text'), fontSize: fz(10.5) } }), yAxis: ax(o4, { type: 'value', name: '天數' }), series }), true);
+}
+function grView() {
+  const G = CAN && CAN.groups; $('#grBox').hidden = !G; if (!G) return;
+  const S = ST.gr = ST.gr || { y: '', sort: 'cn', dir: -1, top: 20, open: new Set() };
+  $('#grY').innerHTML = `<option value="">全部解約年度</option>` + G.years.map(y => `<option value="${y}" ${String(y) === String(S.y) ? 'selected' : ''}>${y} 年解約</option>`).join('');
+  $('#grY').onchange = (e) => { S.y = e.target.value; grView(); }; $('#grTop').value = String(S.top); $('#grTop').onchange = (e) => { S.top = +e.target.value; grView(); };
+  const cnOf = (a) => S.y ? (a.cn[S.y] || 0) : Object.values(a.cn).reduce((x, y) => x + y, 0);
+  const key = { g: a => a.g, nco: a => a.nco || 0, npj: a => a.npj, n: a => a.n, cn: cnOf, cr: a => a.n >= 100 ? cnOf(a) / a.n : -1 }[S.sort];
+  const srt = (arr) => arr.slice().sort((a, b) => { const x = key(a), y = key(b); return typeof x === 'string' ? -S.dir * x.localeCompare(y, 'zh-Hant') : (S.dir === -1 ? y - x : x - y); });
+  const L = srt(G.list).slice(0, S.top);
+  const cols = [['g', '集團', 'l'], ['npj', '建案'], ['n', '交易'], ['cn', '解約'], ['cr', '解約率%']];
+  const row = (a, k, sub) => { const cn = cnOf(a); return `<tr class="${sub ? 'sub' : 'grR'}" data-g="${esc(a.g)}"><td class="l">${sub ? '└ ' : `${k + 1}. ${a.cos && a.cos.length > 1 ? (S.open.has(a.g) ? '▾ ' : '▸ ') : ''}`}${esc(a.g)}</td><td>${fmt(a.npj)}</td><td>${fmt(a.n)}</td><td><b>${fmt(cn)}</b></td><td>${a.n ? (cn / a.n * 100).toFixed(2) : '–'}${a.n < 100 ? '*' : ''}</td></tr>`; };
+  $('#grT').innerHTML = `<tr>${cols.map(([k, n, c]) => `<th class="${c || ''}" data-k="${k}">${n}${S.sort === k ? (S.dir === -1 ? '▼' : '▲') : ''}</th>`).join('')}</tr>` + L.map((a, k) => row(a, k) + (S.open.has(a.g) ? srt(a.cos).map(b => row(b, 0, true)).join('') : '')).join('') + `<tr class="sub"><td class="l" colspan="5">* 交易件數未達 100 件，解約率僅供參考，依解約率排序時列於最後。</td></tr>`;
+  $$('#grT th').forEach(th => th.onclick = () => { const k = th.dataset.k; if (S.sort === k) S.dir = -S.dir; else { S.sort = k; S.dir = k === 'g' ? 1 : -1; } grView(); });
+  $$('#grT tr.grR').forEach(tr => tr.onclick = () => { const g = tr.dataset.g; S.open.has(g) ? S.open.delete(g) : S.open.add(g); grView(); });
+}
+
 /* ---------- 預售屋：交易與解約 ---------- */
 function preView() {
-  const P = MON && MON.presale; if (!P) return; const regs = P.regions || ['全國']; if (!regs.includes(ST.preReg)) ST.preReg = '全國';
-  const r = ST.preReg, ri = regs.indexOf(r);
+  try { cnView(); grView(); } catch (e) { console.error(e); }
+  const P = MON && MON.presale; if (!P) return; const regs = [...new Set([...(P.regions || ['全國']), ...Object.keys(P.cohort || {})])]; if (!regs.includes(ST.preReg)) ST.preReg = '全國';
+  const r = ST.preReg, ri = (P.regions || []).indexOf(r);
   $("#preReg").innerHTML = regs.map(n => `<button class="chip ${n === r ? "on" : ""}" data-r="${n}">${n}</button>`).join('');
   $$('#preReg button').forEach(b => b.onclick = () => { ST.preReg = b.dataset.r; preView(); });
   const vol = P.vol[ri], pr = P.price[ri], C = P.cohort && P.cohort[r], M = P.month && P.month[r];
