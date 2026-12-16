@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="不動產分析">
-<meta name="version" content="行動版 v3.9">
+<meta name="version" content="行動版 v4.0">
 <title>不動產分析儀表板（行動版）</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
@@ -276,7 +276,7 @@ section.view>.jump+.sech,section.view>.jump+.brief+.card.flt+.sech{margin-top:.6
 <div class="sheet full" id="shRp"><div class="pn"><div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><button class="ib" id="rpBack">‹</button><div style="flex:1;min-width:0"><b id="rpT" style="font-size:1.0rem"></b><div class="sub" id="rpD" style="margin:0"></div></div></div><div id="rpBody"></div></div></div>
 <div class="sheet full" id="shDrill"><div class="pn"><div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><button class="ib" id="drBack">‹</button><div style="flex:1;min-width:0"><b id="drT0" style="font-size:1.0rem">解約明細</b><div class="sub" id="drD" style="margin:0"></div></div></div><div id="drillBody"></div></div></div>
 <div class="sheet" id="shInfo"><div class="bd"></div><div class="pn"><div class="grab"></div><div id="infoBody"></div></div></div>
-<div class="sheet" id="shFs"><div class="bd"></div><div class="pn"><div class="grab"></div><div class="shh">閱讀設定</div><div class="sub">字級、紀年與深淺色設定會保留在此手機</div><div class="fsz" id="fszBtns"></div><div class="fsprev">紅燈項數多於綠燈，依評估架構，市場仍有過熱跡象。</div><div class="gh">紀年</div><div class="row2"><button class="btn2" id="erRoc">民國（115年）</button><button class="btn2" id="erAd">西元（2026年）</button></div><div class="gh">顯示</div><div class="row2"><button class="btn2" id="thLight">淺色</button><button class="btn2" id="thDark">深色</button></div><button class="btn2 shx" style="width:100%;margin-top:.9rem">完成</button></div></div>
+<div class="sheet" id="shFs"><div class="bd"></div><div class="pn"><div class="grab"></div><div class="shh">閱讀設定</div><div class="sub">字級、管制措施標示、紀年與深淺色設定會保留在此手機</div><div class="fsz" id="fszBtns"></div><div class="fsprev">紅燈項數多於綠燈，依評估架構，市場仍有過熱跡象。</div><div class="gh">圖表標示管制措施（R1～R9）</div><div class="row2"><button class="btn2" id="rOn">顯示</button><button class="btn2" id="rOff">不顯示</button></div><div class="gh">紀年</div><div class="row2"><button class="btn2" id="erRoc">民國（115年）</button><button class="btn2" id="erAd">西元（2026年）</button></div><div class="gh">顯示</div><div class="row2"><button class="btn2" id="thLight">淺色</button><button class="btn2" id="thDark">深色</button></div><button class="btn2 shx" style="width:100%;margin-top:.9rem">完成</button></div></div>
 <div class="sheet" id="shShare"><div class="bd"></div><div class="pn"><div class="grab"></div><div class="shh">分享本頁</div><div class="sub" id="shareSub"></div><div class="qr" id="qrBox"></div><div class="url" id="shareUrl"></div><div class="row2"><button class="btn2" id="shNative">傳送連結</button><button class="btn2" id="shCopy">複製連結</button></div><p class="sub" style="margin-top:.8rem">對方以手機相機掃描 QR code 即可開啟相同頁面與區域。</p><button class="btn2 shx" style="width:100%">關閉</button></div></div>
 <input type="file" id="pick" multiple webkitdirectory style="display:none">
 
@@ -312,19 +312,43 @@ function eraOpt(o) { if (!o || typeof o !== 'object') return o;
     if (Array.isArray(x.data)) x.data = x.data.map(d => Array.isArray(d) && typeof d[0] === 'string' ? [EC(d[0]), ...d.slice(1)] : d); });
   return o; }
 const sq = (q) => isRoc() ? `${aY(q.slice(0, 4))}Q${q.slice(-1)}` : q.slice(2);   // 季別短標籤
+/* ---------- 圖表標示管制措施 R1～R9（閱讀設定可關閉，預設顯示） ---------- */
+const rOn = () => ST.rOn !== false;
+function parseLab(l) { l = String(l == null ? '' : l).trim(); let m;
+  const Y = (y) => { y = +y; return y < 100 ? 2000 + y : y < 1000 ? y + 1911 : y; };
+  if ((m = l.match(/^(\d{2,4})[\/-](\d{1,2})$/))) return { y: Y(m[1]), m: +m[2] };
+  if ((m = l.match(/^(\d{2,4})年(\d{1,2})月$/))) return { y: Y(m[1]), m: +m[2] };
+  if ((m = l.match(/^(\d{2,4})\s?Q(\d)$/)) || (m = l.match(/^(\d{2,4})年第(\d)季$/))) return { y: Y(m[1]), q: +m[2] };
+  return null; }
+const isR = (d) => d && typeof d === 'object' && d.label && typeof d.label.formatter === 'string' && /^R\d$/.test(d.label.formatter);
+function rLines(o) { if (!o || !Array.isArray(o.series) || !o.series.length) return o;
+  const strip = () => o.series.forEach(x => { if (x && x.markLine && Array.isArray(x.markLine.data)) x.markLine = Object.assign({}, x.markLine, { data: x.markLine.data.filter(d => !isR(d)) }); });
+  if (!rOn()) { strip(); return o; }
+  const evs = ((MON && MON.events) || []).filter(e => /^R\d$/.test(e.id)); if (!evs.length) return o;
+  const xa = Array.isArray(o.xAxis) ? o.xAxis[0] : o.xAxis; if (!xa || xa.type !== 'category' || !Array.isArray(xa.data) || xa.data.length < 4) return o;
+  strip();   // 一律以下方統一方式重新標示（避免舊標示日期格式不符而畫不出來）
+  const labs = xa.data.map(d => d && typeof d === 'object' ? d.value : d); const pk = labs.map(parseLab);
+  if (pk.filter(Boolean).length < labs.length * 0.8) return o;
+  const items = evs.map(e => { const y = +e.date.slice(0, 4), mo = +e.date.slice(5, 7); const i = pk.findIndex(p => p && p.y === y && (p.q ? p.q === Math.ceil(mo / 3) : p.m === mo));
+    return i < 0 ? null : { xAxis: labs[i], label: { formatter: e.id, color: cv('--muted'), fontSize: fz(8.5), position: 'end', distance: 2 }, lineStyle: { color: e.kind === 'ease' ? '#1e7046' : cv('--muted'), type: 'dashed', width: 1 } }; }).filter(Boolean);
+  if (!items.length) return o;
+  const k = o.series.findIndex(x => x && (x.type === 'line' || x.type === 'bar')); if (k < 0) return o;
+  const s0 = o.series[k]; o.series[k] = Object.assign({}, s0, { markLine: Object.assign({ symbol: 'none', silent: true }, s0.markLine || {}, { data: ((s0.markLine && s0.markLine.data) || []).concat(items) }) });
+  if (!o.grid || Array.isArray(o.grid)) return o; if ((o.grid.top || 0) < 22) o.grid = Object.assign({}, o.grid, { top: 22 });
+  return o; }
 const M0 = 1200; const mLab = (m) => { const t = m + M0; return `${eY(Math.floor(t / 12))}/${String(t % 12 + 1).padStart(2, '0')}`; };
 const qLong = (q) => { const m = String(q || '').match(/^(\d{4})Q(\d)$/); return m ? `${aY(m[1])}年第${m[2]}季` : q; };
 const mLong = (m) => { const t = m + M0; return `${eY(Math.floor(t / 12))}年${t % 12 + 1}月`; };
 const FK = () => (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) / 16; const fz = (n) => Math.round(n * 1.15 * FK() * 10) / 10;
-const ST = { era: 'roc', cat: 'biz', city: -1, town: -1, tab: 'pre', rng: 36, map: 'price', rp: null, rpF: 'Q', rpV: 'raw', rpR: new Set([0, 1, 2, 3, 4, 5, 6]), twSort: 'p', twWin: 12, fpReg: 0, bandReg: 1 };
+const ST = { era: 'roc', rOn: true, cat: 'biz', city: -1, town: -1, tab: 'pre', rng: 36, map: 'price', rp: null, rpF: 'Q', rpV: 'raw', rpR: new Set([0, 1, 2, 3, 4, 5, 6]), twSort: 'p', twWin: 12, fpReg: 0, bandReg: 1 };
 let META, AGG = {}, MAPD = {}, REM = null, REP = null, MON = null, CAN = null, PFX = 'data/';
-const APPVER = '行動版 v3.9';
+const APPVER = '行動版 v4.0';
 const fmt = (v, d = 0) => v == null || !Number.isFinite(v) ? '–' : v.toLocaleString('zh-TW', { minimumFractionDigits: d, maximumFractionDigits: d });
 const pct = (r, d = 1) => Number.isFinite(r) ? (r >= 0 ? '+' : '') + (r * 100).toFixed(d) + '%' : '–';
 const cv = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const hexA = (h, a) => { h = h.replace('#', ''); const n = parseInt(h, 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`; };
 const esc = (v) => String(v ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-try { const t = localStorage.getItem('m_theme'); if (t) document.documentElement.dataset.theme = t; const er = localStorage.getItem('m_era'); if (er) ST.era = er; Object.assign(ST, JSON.parse(localStorage.getItem('m_state') || '{}'), { rpR: ST.rpR }); } catch (e) {}
+try { const t = localStorage.getItem('m_theme'); if (t) document.documentElement.dataset.theme = t; const er = localStorage.getItem('m_era'); if (er) ST.era = er; const ro = localStorage.getItem('m_ron'); if (ro) ST.rOn = ro === '1'; Object.assign(ST, JSON.parse(localStorage.getItem('m_state') || '{}'), { rpR: ST.rpR }); } catch (e) {}
 const save = () => { try { const { cat, city, town, tab, rng, map, rpF, twSort, preReg, preTown, preMM } = ST; localStorage.setItem('m_state', JSON.stringify({ cat, city, town, tab, rng, map, rpF, twSort, preReg, preTown, preMM })); } catch (e) {} };
 
 /* ---------- 載入 ---------- */
@@ -640,7 +664,7 @@ function preView() {
 
 /* ---------- 圖表共用 ---------- */
 const CH = {};
-function ch(id) { const el = document.getElementById(id); if (!el) return null; if (CH[id] && CH[id].getDom() === el) return CH[id]; if (CH[id]) CH[id].dispose(); CH[id] = echarts.init(el); { const c = CH[id], so = c.setOption.bind(c); c.setOption = (o, ...r) => so(eraOpt(o), ...r); } return CH[id]; }
+function ch(id) { const el = document.getElementById(id); if (!el) return null; if (CH[id] && CH[id].getDom() === el) return CH[id]; if (CH[id]) CH[id].dispose(); CH[id] = echarts.init(el); { const c = CH[id], so = c.setOption.bind(c); c.setOption = (o, ...r) => so(rLines(eraOpt(o)), ...r); } return CH[id]; }
 window.addEventListener('resize', () => Object.values(CH).forEach(c => c.resize()));
 function bo() { const t = cv('--text'), m = cv('--muted'), l = cv('--line'); return { animationDuration: 400, backgroundColor: 'transparent', textStyle: { fontFamily: cv('--font'), color: t }, tooltip: { trigger: 'axis', confine: true, backgroundColor: cv('--card'), borderColor: l, textStyle: { color: t, fontSize: fz(12) } },
   legend: { top: 0, textStyle: { color: m, fontSize: fz(11) }, itemWidth: 14, itemHeight: 8, type: 'scroll' }, grid: { left: 42, right: 12, top: 30, bottom: 28, containLabel: false }, _a: { axisLine: { lineStyle: { color: l } }, axisLabel: { color: m, fontSize: fz(10) }, splitLine: { lineStyle: { color: l } } } }; }
@@ -660,6 +684,8 @@ function openFs() {
   const th = (t) => { document.documentElement.dataset.theme = t; try { localStorage.setItem('m_theme', t); } catch (e) {} refresh(); };
   $('#thLight').onclick = () => th('light'); $('#thDark').onclick = () => th('dark');
   const er = (v) => { ST.era = v; try { localStorage.setItem('m_era', v); } catch (e) {} $('#erRoc').classList.toggle('on', v === 'roc'); $('#erAd').classList.toggle('on', v === 'ad'); refresh(); eraWalk(document.body); };
+  const rs = (v) => { ST.rOn = v; try { localStorage.setItem('m_ron', v ? '1' : '0'); } catch (e) {} $('#rOn').classList.toggle('on', v); $('#rOff').classList.toggle('on', !v); refresh(); };
+  $('#rOn').classList.toggle('on', rOn()); $('#rOff').classList.toggle('on', !rOn()); $('#rOn').onclick = () => rs(true); $('#rOff').onclick = () => rs(false);
   $('#erRoc').classList.toggle('on', isRoc()); $('#erAd').classList.toggle('on', !isRoc()); $('#erRoc').onclick = () => er('roc'); $('#erAd').onclick = () => er('ad');
   $('#shFs').style.display = 'block';
 }
