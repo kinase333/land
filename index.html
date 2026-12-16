@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="不動產分析">
-<meta name="version" content="行動版 v3.8">
+<meta name="version" content="行動版 v3.9">
 <title>不動產分析儀表板（行動版）</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
@@ -168,6 +168,20 @@ header .ttl b{font-size:17px}header .ttl small{font-size:12.5px}
 .seg button{font-size:14px}.area{font-size:14px}
 nav#bn button{font-size:12.5px!important}
 .kpis{grid-template-columns:repeat(auto-fit,minmax(10.5rem,1fr))}
+/* v3.9 版面整理：頁內小目錄、篩選格、數字不斷行 */
+.jump{position:sticky;top:var(--hh,4.2rem);z-index:1200;display:flex;gap:.4rem;overflow-x:auto;scrollbar-width:none;margin:-.2rem -.85rem .7rem;padding:.45rem .85rem;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.jump::-webkit-scrollbar{display:none}.jump:empty{display:none}
+.jump button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:.32rem .8rem;font-size:14px;font-weight:600;white-space:nowrap}
+.sech{scroll-margin-top:7rem;border-left:4px solid var(--ink);padding-left:.55rem;margin:1.5rem .1rem .7rem!important;font-size:1.12rem!important}
+section.view>.jump+.sech,section.view>.jump+.brief+.card.flt+.sech{margin-top:.6rem!important}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:.5rem .7rem}.fgrid label{display:flex;flex-direction:column;gap:.2rem;font-size:.8rem;color:var(--muted)}.fgrid .msel{width:100%}
+.card.flt{padding:.8rem .9rem}
+#remBox .card>h3{display:none}
+.nw,.vv b,.vv small,.kpi .v,.kpi .d,.it .nm small span{white-space:nowrap}
+.tw td,.tw th{white-space:nowrap}.tw td.l,.tw th.l{white-space:normal;word-break:normal;min-width:7.5em}
+#grT,#pjT,#drT{table-layout:auto!important}#grT th,#grT td,#pjT th,#pjT td,#drT th,#drT td{word-break:normal!important;white-space:nowrap}#grT td.l,#pjT td.l,#drT td.l,#grT th.l,#pjT th.l,#drT th.l{white-space:normal!important;min-width:7.5em}
+#grT th:first-child,#pjT th:first-child,#drT th:first-child{width:auto!important}
+.tw{overflow-x:auto}
 @media (prefers-reduced-motion:reduce){.view.on{animation:none}.sheet .pn{animation:none}}
 </style>
 </head>
@@ -180,27 +194,34 @@ nav#bn button{font-size:12.5px!important}
 <main>
   <div id="boot" class="loading"><div><div class="spin"></div>讀取資料中…</div></div>
   <section class="view" id="v-mon">
+    <div class="jump" id="jMon"></div>
+    <h3 class="sech" id="s-mon-res">評估結論</h3>
     <div class="card" id="monTop"></div>
     <div class="card"><h3>十項評估指標</h3><div class="sub">點選各項可檢視判定依據</div><div id="monLamps"></div></div>
     <div class="card"><h3>近八季燈號</h3><div class="sub" id="monGridSub"></div><div id="monGrid" style="overflow-x:auto"></div></div>
     <div class="card"><h3>本期重點</h3><ol class="pts" id="monPts"></ol></div>
+    <h3 class="sech" id="s-mon-ind">總體指標</h3>
     <div class="card"><h3>紅燈與綠燈項數</h3><div class="sub">各季紅燈（向上）與綠燈（向下）項數；虛線為管制措施調整時點</div><div id="cMonTl" class="chart s"></div></div>
     <div class="card"><h3 id="tConc">不動產貸款集中度</h3><div class="sub">不動產貸款 ÷ 總放款；紅線為 35% 警戒水準</div><div id="cConc" class="chart"></div></div>
     <div class="card"><h3 id="tTr">全國建物買賣移轉棟數</h3><div class="sub">每月棟數</div><div id="cTr" class="chart s"></div></div>
     <div class="card"><h3 id="tHpi">房價指數年增率</h3><div class="sub">與上年同季比較</div><div id="cHpi" class="chart"></div></div>
     <div class="card"><h3 id="tAff">房貸負擔率</h3><div class="sub">30% 以下可合理負擔、30～40% 略低、40～50% 偏低、50% 以上過低</div><div id="cAff" class="chart s"></div></div>
+    <h3 class="sech" id="s-mon-wv">管制措施沿革</h3>
     <div class="card"><h3>選擇性信用管制措施沿革</h3><div class="sub">依時間逆序列示各波調整之貸款條件</div><div id="monWaves"></div></div>
   </section>
   <section class="view" id="v-pre">
+    <div class="jump" id="jPre"></div>
     <div class="brief" id="bPre"></div>
-    <div class="cnper" style="margin:0 0 10px"><span class="muted">縣市</span><select class="msel" id="preReg"></select><span class="muted">行政區</span><select class="msel" id="preTown"></select><span class="muted">交易切分</span><select class="msel" id="preMD"><option value="Y">年度</option><option value="R">管制期間</option></select><span class="muted">解約切分</span><select class="msel" id="preMC"><option value="Y">年度</option><option value="R">管制期間</option></select></div>
+    <div class="card flt"><div class="fgrid"><label><span>縣市</span><select class="msel" id="preReg"></select></label><label><span>行政區</span><select class="msel" id="preTown"></select></label></div><div class="sub" style="margin:.4rem 0 0">適用於本頁交易量、單價、解約矩陣與累計解約率、近期預售建案</div></div>
+    <h3 class="sech" id="s-pre-tx">交易量與單價</h3>
     <div class="card"><h3 id="tPreN">預售屋交易量</h3><div class="sub">住宅類預售屋買賣，依交易月份（實價登錄）</div><div id="cPreN" class="chart s"></div></div>
     <div class="card"><h3 id="tPreP">預售屋成交單價</h3><div class="sub">二樓以上住宅中位單價（萬元／坪）</div><div id="cPreP" class="chart s"></div></div>
-    <div class="card"><h3 id="tPreM">預售屋解約：交易年度 × 解約年度</h3><div class="sub">由下而上為交易年度（2021 至今）、每欄為解約年度，數字為解約件數</div><div id="cPreM" class="chart t"></div></div>
+    <h3 class="sech" id="s-pre-can">解約</h3>
+    <div class="card"><h3 id="tPreM">預售屋解約：交易年度 × 解約年度</h3><div class="sub">由下而上為交易年度、每欄為解約年度，數字為解約件數</div><div class="fgrid" style="margin:.2rem 0 .5rem"><label><span>交易切分</span><select class="msel" id="preMD"><option value="Y">年度</option><option value="R">管制期間</option></select></label><label><span>解約切分</span><select class="msel" id="preMC"><option value="Y">年度</option><option value="R">管制期間</option></select></label></div><div id="cPreM" class="chart t"></div></div>
     <div class="card"><h3 id="tPreR">各交易年度累計解約率</h3><div class="sub">至今解約件數 ÷ 當年交易件數</div><div id="cPreR" class="chart s"></div></div>
     <div class="src" id="preSrc"></div>
     <div id="cnBox" hidden>
-      <h3 class="sech">解約件數與持有期間</h3>
+      <h3 class="sech" id="s-pre-cn">解約件數與持有期間</h3>
       <div class="card"><div class="cnper"><div class="seg" id="cnU"><button data-u="m">月資料</button><button data-u="q">季資料</button></div>
         <select class="msel" id="cn0"></select><span>～</span><select class="msel" id="cn1"></select></div><div class="sub" id="cnNote"></div></div>
       <div class="card"><h3 id="tCn1"></h3><div id="cCn1" class="chart s"></div></div>
@@ -209,38 +230,40 @@ nav#bn button{font-size:12.5px!important}
       <div class="card"><h3 id="tCn4"></h3><div class="chips" id="cnRegs"></div><div class="seg" id="cnMode" style="margin:6px 0;display:inline-flex"><button data-m="reg">整段期間</button><button data-m="per">按月／季並列</button></div><div id="cCn4" class="chart t"></div></div>
     </div>
     <div id="grBox" hidden>
-      <h3 class="sech">集團解約排行</h3>
+      <h3 class="sech" id="s-pre-gr">集團解約排行</h3>
       <div class="card"><div class="cnper"><select class="msel" id="grY"></select><select class="msel" id="grTop"><option value="20">前 20 名</option><option value="50">前 50 名</option><option value="200">全部</option></select></div>
         <div class="sub">點選表頭排序（再點一次反向），點選集團展開建設公司。解約率＝解約件數 ÷ 交易件數。</div>
         <div class="tw" style="max-height:70vh"><table id="grT"></table></div></div>
     </div>
     <div id="pjBox" hidden>
-      <h3 class="sech">建案解約排行</h3>
+      <h3 class="sech" id="s-pre-pj">建案解約排行</h3>
       <div class="card"><div class="cnper"><select class="msel" id="pjY"></select><select class="msel" id="pjC"></select><select class="msel" id="pjTop"><option value="20">前 20 名</option><option value="50">前 50 名</option><option value="500">全部</option></select></div>
         <div class="sub">點選表頭排序（再點一次反向），點選建案顯示建設公司與集團。解約率＝解約件數 ÷ 交易件數。</div>
         <div class="tw" style="max-height:70vh"><table id="pjT"></table></div></div>
     </div>
+    <div id="remBox"><h3 class="sech" id="s-pre-rem">近期預售建案</h3>
+    <div class="card" id="remCard"><h3>近期預售建案</h3><div class="sub" id="remSub"></div><div class="list" id="remList"></div></div></div>
   </section>
-  <section class="view" id="v-home">
+  <section class="view" id="v-mkt">
+    <div class="jump" id="jMkt"></div>
+    <h3 class="sech" id="s-mkt-ov">概況</h3>
     <div class="brief" id="bHome"></div>
     <div class="kpis" id="kpis"></div>
-    <div class="card"><h3>單價走勢</h3><div class="sub" id="trSub"></div><div class="chips" id="rng"></div><div id="cTrend" class="chart"></div></div>
-    <div class="card"><h3>交易筆數</h3><div class="sub" id="volSub"></div><div id="cVol" class="chart s"></div></div>
     <div class="card"><h3>市場觀察</h3><div id="ins"></div></div>
-    <div class="card"><h3>建物型態</h3><div class="sub" id="tySub"></div><div id="cType" class="chart s"></div></div>
-    <div class="card"><h3>屋齡與中位單價</h3><div class="sub" id="agSub"></div><div id="cAge" class="chart s"></div></div>
-  </section>
-  <section class="view" id="v-trend">
+    <h3 class="sech" id="s-mkt-pr">價格</h3>
     <div class="brief" id="bTrend"></div>
+    <div class="card"><h3>單價走勢</h3><div class="sub" id="trSub"></div><div class="chips" id="rng"></div><div id="cTrend" class="chart"></div></div>
     <div class="card"><h3>區域比較</h3><div class="sub">目前區域 vs 所屬縣市 vs 全國（月中位單價）</div><div class="chips" id="rng2"></div><div id="cCmp" class="chart t"></div></div>
     <div class="card"><h3>單價年增率</h3><div class="sub">月中位單價較去年同月</div><div id="cYoy" class="chart"></div></div>
+    <h3 class="sech" id="s-mkt-vol">交易量與結構</h3>
+    <div class="card"><h3>交易筆數</h3><div class="sub" id="volSub"></div><div id="cVol" class="chart s"></div></div>
+    <div class="card"><h3>建物型態</h3><div class="sub" id="tySub"></div><div id="cType" class="chart s"></div></div>
+    <div class="card"><h3>屋齡與中位單價</h3><div class="sub" id="agSub"></div><div id="cAge" class="chart s"></div></div>
     <div class="card" id="cancelCard"><h3>預售屋解約</h3><div class="sub">依解約月份</div><div id="cCan" class="chart"></div></div>
-  </section>
-  <section class="view" id="v-town">
+    <h3 class="sech" id="s-mkt-tw">行政區排行</h3>
     <div class="brief" id="bTown"></div>
     <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h3 id="twTitle">行政區排行</h3></div><div class="sub" id="twSub"></div>
       <div class="chips" id="twSort"></div><div class="list" id="twList"></div></div>
-    <div class="card" id="remCard"><h3>近期預售建案</h3><div class="sub" id="remSub"></div><div class="list" id="remList"></div></div>
   </section>
   <section class="view" id="v-report"><div class="card"><h3>統計圖表</h3><div class="sub" id="rpSub"></div><div id="rpList"></div></div></section>
   <section class="view" id="v-map">
@@ -253,7 +276,7 @@ nav#bn button{font-size:12.5px!important}
 <div class="sheet full" id="shRp"><div class="pn"><div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><button class="ib" id="rpBack">‹</button><div style="flex:1;min-width:0"><b id="rpT" style="font-size:1.0rem"></b><div class="sub" id="rpD" style="margin:0"></div></div></div><div id="rpBody"></div></div></div>
 <div class="sheet full" id="shDrill"><div class="pn"><div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><button class="ib" id="drBack">‹</button><div style="flex:1;min-width:0"><b id="drT0" style="font-size:1.0rem">解約明細</b><div class="sub" id="drD" style="margin:0"></div></div></div><div id="drillBody"></div></div></div>
 <div class="sheet" id="shInfo"><div class="bd"></div><div class="pn"><div class="grab"></div><div id="infoBody"></div></div></div>
-<div class="sheet" id="shFs"><div class="bd"></div><div class="pn"><div class="grab"></div><div class="shh">閱讀設定</div><div class="sub">字級設定會保留在此手機</div><div class="fsz" id="fszBtns"></div><div class="fsprev">紅燈項數多於綠燈，依評估架構，市場仍有過熱跡象。</div><div class="gh">顯示</div><div class="row2"><button class="btn2" id="thLight">淺色</button><button class="btn2" id="thDark">深色</button></div><button class="btn2 shx" style="width:100%;margin-top:.9rem">完成</button></div></div>
+<div class="sheet" id="shFs"><div class="bd"></div><div class="pn"><div class="grab"></div><div class="shh">閱讀設定</div><div class="sub">字級、紀年與深淺色設定會保留在此手機</div><div class="fsz" id="fszBtns"></div><div class="fsprev">紅燈項數多於綠燈，依評估架構，市場仍有過熱跡象。</div><div class="gh">紀年</div><div class="row2"><button class="btn2" id="erRoc">民國（115年）</button><button class="btn2" id="erAd">西元（2026年）</button></div><div class="gh">顯示</div><div class="row2"><button class="btn2" id="thLight">淺色</button><button class="btn2" id="thDark">深色</button></div><button class="btn2 shx" style="width:100%;margin-top:.9rem">完成</button></div></div>
 <div class="sheet" id="shShare"><div class="bd"></div><div class="pn"><div class="grab"></div><div class="shh">分享本頁</div><div class="sub" id="shareSub"></div><div class="qr" id="qrBox"></div><div class="url" id="shareUrl"></div><div class="row2"><button class="btn2" id="shNative">傳送連結</button><button class="btn2" id="shCopy">複製連結</button></div><p class="sub" style="margin-top:.8rem">對方以手機相機掃描 QR code 即可開啟相同頁面與區域。</p><button class="btn2 shx" style="width:100%">關閉</button></div></div>
 <input type="file" id="pick" multiple webkitdirectory style="display:none">
 
@@ -265,20 +288,44 @@ const CATS = { biz: { name: '買賣', c: '#12305a', unit: '萬/坪', tu: '萬' }
 const REGIONS = ['全國', '臺北市', '新北市', '桃園市', '臺中市', '臺南市', '高雄市', '新竹', '其他'];
 const RCOL = ['#12305a', '#b3261e', '#a8842c', '#1f7a6d', '#5b4ba8', '#c0611b', '#2f80b7', '#7a8699', '#9aa3b0'];
 const PAL = ['#12305a', '#2f80b7', '#a8842c', '#1f7a6d', '#b3261e', '#5b4ba8', '#c0611b', '#7a8699'];
-const M0 = 1200; const mLab = (m) => { const t = m + M0; return `${Math.floor(t / 12)}/${String(t % 12 + 1).padStart(2, '0')}`; };
-const qLong = (q) => { const m = String(q || '').match(/^(\d{4})Q(\d)$/); return m ? `${+m[1] - 1911}年第${m[2]}季` : q; };
-const mLong = (m) => { const t = m + M0; return `${Math.floor(t / 12)}年${t % 12 + 1}月`; };
+/* ---------- 紀年：民國／西元（閱讀設定可切換，保留於此手機） ---------- */
+const isRoc = () => ST.era !== 'ad';
+const eY = (rocY) => isRoc() ? rocY : rocY + 1911;            // 民國年 → 目前紀年
+const aY = (adY) => isRoc() ? +adY - 1911 : +adY;              // 西元年 → 目前紀年
+// 將字串中「有日期脈絡」的年份（後接 年、/、-、Q、第）轉為目前紀年；民國 3 位數與西元 4 位數皆可
+const E = (s) => typeof s !== 'string' ? s : s.replace(/(^|[^\d,.])(\d{4}(?=-\d)|\d{2,4}(?=\s?年|\/\d|Q\d|第))/g, (m0, p, y) => { y = +y; if (y >= 1912 && y <= 2150) return p + aY(y); if (y >= 90 && y <= 239) return p + eY(y); return m0; });
+const EC = (v) => typeof v === 'string' ? (/^(20\d\d|1[0-3]\d|9\d)$/.test(v) ? E(v + '年').slice(0, -1) : E(v)) : v;   // 圖表類別標籤（可為單獨年份）
+function eraWalk(root) { if (!root) return; const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: (n) => n.parentNode && /^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+  let n; while ((n = w.nextNode())) { const t = n.nodeValue; if (/\d{2,4}(\s?年|\/\d|-\d|Q\d|第)/.test(t)) { const u = E(t); if (u !== t) n.nodeValue = u; } } }
+new MutationObserver((ms) => { for (const m of ms) { if (m.type === 'characterData') { const t = m.target.nodeValue, u = E(t); if (u !== t) m.target.nodeValue = u; } else m.addedNodes.forEach(x => x.nodeType === 3 ? (() => { const u = E(x.nodeValue); if (u !== x.nodeValue) x.nodeValue = u; })() : x.nodeType === 1 && eraWalk(x)); } })
+  .observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+// 圖表：類別軸標籤、圖例、系列名稱與提示框內容一律轉為目前紀年
+function eraOpt(o) { if (!o || typeof o !== 'object') return o;
+  const axs = (a) => (Array.isArray(a) ? a : [a]).forEach(x => { if (!x) return; if (Array.isArray(x.data)) x.data = x.data.map(d => d && typeof d === 'object' && typeof d.value === 'string' ? Object.assign({}, d, { value: EC(d.value) }) : EC(d));
+    if (x.type === 'category' && x.axisLabel && typeof x.axisLabel.formatter === 'function') { const f = x.axisLabel.formatter; x.axisLabel = Object.assign({}, x.axisLabel, { formatter: (...a) => EC(f(...a)) }); } });
+  if (o.xAxis) axs(o.xAxis); if (o.yAxis) axs(o.yAxis);
+  if (o.legend && Array.isArray(o.legend.data)) o.legend.data = o.legend.data.map(EC);
+  if (o.tooltip && typeof o.tooltip.formatter === 'function') { const f = o.tooltip.formatter; o.tooltip = Object.assign({}, o.tooltip, { formatter: (...a) => E(f(...a)) }); }
+  const mp = (d) => d && typeof d === 'object' && !Array.isArray(d) ? Object.assign({}, d, typeof d.xAxis === 'string' ? { xAxis: EC(d.xAxis) } : {}, typeof d.yAxis === 'string' ? { yAxis: EC(d.yAxis) } : {}) : Array.isArray(d) ? d.map(mp) : d;
+  if (Array.isArray(o.series)) o.series.forEach(x => { if (!x) return; if (typeof x.name === 'string') x.name = EC(x.name);
+    for (const k of ['markLine', 'markArea', 'markPoint']) if (x[k] && Array.isArray(x[k].data)) x[k] = Object.assign({}, x[k], { data: x[k].data.map(mp) });
+    if (Array.isArray(x.data)) x.data = x.data.map(d => Array.isArray(d) && typeof d[0] === 'string' ? [EC(d[0]), ...d.slice(1)] : d); });
+  return o; }
+const sq = (q) => isRoc() ? `${aY(q.slice(0, 4))}Q${q.slice(-1)}` : q.slice(2);   // 季別短標籤
+const M0 = 1200; const mLab = (m) => { const t = m + M0; return `${eY(Math.floor(t / 12))}/${String(t % 12 + 1).padStart(2, '0')}`; };
+const qLong = (q) => { const m = String(q || '').match(/^(\d{4})Q(\d)$/); return m ? `${aY(m[1])}年第${m[2]}季` : q; };
+const mLong = (m) => { const t = m + M0; return `${eY(Math.floor(t / 12))}年${t % 12 + 1}月`; };
 const FK = () => (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) / 16; const fz = (n) => Math.round(n * 1.15 * FK() * 10) / 10;
-const ST = { cat: 'biz', city: -1, town: -1, tab: 'pre', rng: 36, map: 'price', rp: null, rpF: 'Q', rpV: 'raw', rpR: new Set([0, 1, 2, 3, 4, 5, 6]), twSort: 'p', twWin: 12, fpReg: 0, bandReg: 1 };
+const ST = { era: 'roc', cat: 'biz', city: -1, town: -1, tab: 'pre', rng: 36, map: 'price', rp: null, rpF: 'Q', rpV: 'raw', rpR: new Set([0, 1, 2, 3, 4, 5, 6]), twSort: 'p', twWin: 12, fpReg: 0, bandReg: 1 };
 let META, AGG = {}, MAPD = {}, REM = null, REP = null, MON = null, CAN = null, PFX = 'data/';
-const APPVER = '行動版 v3.8';
+const APPVER = '行動版 v3.9';
 const fmt = (v, d = 0) => v == null || !Number.isFinite(v) ? '–' : v.toLocaleString('zh-TW', { minimumFractionDigits: d, maximumFractionDigits: d });
 const pct = (r, d = 1) => Number.isFinite(r) ? (r >= 0 ? '+' : '') + (r * 100).toFixed(d) + '%' : '–';
 const cv = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const hexA = (h, a) => { h = h.replace('#', ''); const n = parseInt(h, 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`; };
 const esc = (v) => String(v ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-try { const t = localStorage.getItem('m_theme'); if (t) document.documentElement.dataset.theme = t; Object.assign(ST, JSON.parse(localStorage.getItem('m_state') || '{}'), { rpR: ST.rpR }); } catch (e) {}
-const save = () => { try { const { cat, city, town, tab, rng, map, rpF, twSort } = ST; localStorage.setItem('m_state', JSON.stringify({ cat, city, town, tab, rng, map, rpF, twSort })); } catch (e) {} };
+try { const t = localStorage.getItem('m_theme'); if (t) document.documentElement.dataset.theme = t; const er = localStorage.getItem('m_era'); if (er) ST.era = er; Object.assign(ST, JSON.parse(localStorage.getItem('m_state') || '{}'), { rpR: ST.rpR }); } catch (e) {}
+const save = () => { try { const { cat, city, town, tab, rng, map, rpF, twSort, preReg, preTown, preMM } = ST; localStorage.setItem('m_state', JSON.stringify({ cat, city, town, tab, rng, map, rpF, twSort, preReg, preTown, preMM })); } catch (e) {} };
 
 /* ---------- 載入 ---------- */
 async function getJSON(p) { const r = await fetch(p, { cache: 'no-cache' }); if (!r.ok) throw new Error(p + ' ' + r.status); return r.json(); }
@@ -309,13 +356,13 @@ function start() {
   $('#boot').remove();
   if (META.demo && ST.tab !== 'mon') $('#demo').style.display = 'block';
   (META.fonts || []).forEach(c => { const st = document.createElement('style'); st.textContent = `@font-face{font-family:"rw${c}";src:url(fonts/${c}.woff)}.rw${c}{font-family:"rw${c}",var(--font)}`; document.head.appendChild(st); });
-  readHash();
+  readHash(); if (/^(home|trend|town)$/.test(ST.tab)) ST.tab = 'mkt';
   if (!AGG[ST.cat]) ST.cat = Object.keys(CATS).find(k => AGG[k]) || 'biz';
   if (ST.city >= (META.cities || []).length) ST.city = -1; if (ST.town >= META.towns.length) ST.town = -1;
   $('#catSeg').innerHTML = Object.entries(CATS).map(([k, v]) => `<button data-c="${k}" style="--c:${v.c}" ${AGG[k] ? '' : 'disabled'}>${v.name}</button>`).join('');
   $$('#catSeg button').forEach(b => b.onclick = () => { ST.cat = b.dataset.c; refresh(); });
   const hasL = Object.keys(AGG).length > 0;
-  const tabs = [['pre', '預售屋'], ['home', '實價概況'], ['trend', '價格趨勢'], ['town', '行政區'], ['mon', '監測'], ['report', '統計圖表'], ['map', '地圖']].filter(([k]) => k === 'mon' ? !!MON : k === 'pre' ? !!((MON && MON.presale) || CAN) : k === 'report' ? !!REP : hasL);
+  const tabs = [['pre', '預售屋'], ['mkt', '實價行情'], ['report', '統計圖表'], ['mon', '監測'], ['map', '地圖']].filter(([k]) => k === 'mon' ? !!MON : k === 'pre' ? !!((MON && MON.presale) || CAN) : k === 'report' ? !!REP : hasL);
   $('#bn').innerHTML = tabs.map(([k, l]) => `<button data-t="${k}"><i class="nb"></i>${l}</button>`).join('');
   if (!tabs.find(t => t[0] === ST.tab)) ST.tab = tabs[0] ? tabs[0][0] : 'mon';
   $$('#bn button').forEach(b => b.onclick = () => { ST.tab = b.dataset.t; refresh(); window.scrollTo(0, 0); });
@@ -373,10 +420,10 @@ function monView() {
   $('#monLamps').innerHTML = M.heat.rows.map(r => `<details class="lamp"><summary>${bulbH(r.cells[qi])}<b>${r.k}. ${esc(r.name)}<span class="why">${esc(r.sub)}</span></b></summary><div class="dt"><div>${esc(r.what)}</div><div class="muted">判定規則：${esc(r.rule)}</div>${(r.detail || []).map(d => `<div>${detH(d)}</div>`).join('')}</div></details>`).join('');
   const qs = M.heat.quarters.slice(-8); const off = M.heat.quarters.length - qs.length;
   $('#monGridSub').textContent = `${qs[0]}～${qs[qs.length - 1]}`;
-  $('#monGrid').innerHTML = `<table class="hg"><tr><th></th>${qs.map(q => `<th>${q.slice(2)}</th>`).join('')}</tr>${M.heat.rows.map(r => `<tr><td class="l">${r.k}. ${esc(r.name.length > 9 ? r.name.slice(0, 9) + '…' : r.name)}</td>${qs.map((q, j) => { const v = r.cells[off + j]; return `<td><div class="hc ${v === 1 ? 'r' : v === -1 ? 'g' : 'n'}"></div></td>`; }).join('')}</tr>`).join('')}</table>`;
+  $('#monGrid').innerHTML = `<table class="hg"><tr><th></th>${qs.map(q => `<th>${sq(q)}</th>`).join('')}</tr>${M.heat.rows.map(r => `<tr><td class="l">${r.k}. ${esc(r.name.length > 9 ? r.name.slice(0, 9) + '…' : r.name)}</td>${qs.map((q, j) => { const v = r.cells[off + j]; return `<td><div class="hc ${v === 1 ? 'r' : v === -1 ? 'g' : 'n'}"></div></td>`; }).join('')}</tr>`).join('')}</table>`;
   $('#monPts').innerHTML = (M.points || []).map(t => `<li>${t}</li>`).join('');
   const o = bo(); const qq = M.counts12.map(x => x[0]);
-  ch('cMonTl').setOption(Object.assign(o, { legend: { show: false }, grid: { left: 30, right: 8, top: 16, bottom: 24 }, xAxis: ax(o, { type: 'category', data: qq.map(q => q.slice(2)), splitLine: { show: false } }), yAxis: ax(o, { type: 'value', min: -10, max: 10, axisLabel: { color: cv('--muted'), fontSize: fz(10), formatter: v => Math.abs(v) } }),
+  ch('cMonTl').setOption(Object.assign(o, { legend: { show: false }, grid: { left: 30, right: 8, top: 16, bottom: 24 }, xAxis: ax(o, { type: 'category', data: qq.map(q => sq(q)), splitLine: { show: false } }), yAxis: ax(o, { type: 'value', min: -10, max: 10, axisLabel: { color: cv('--muted'), fontSize: fz(10), formatter: v => Math.abs(v) } }),
     series: [{ name: '紅燈', type: 'bar', stack: 'a', data: M.counts12.map(x => x[1]), itemStyle: { color: cv('--red'), borderRadius: [3, 3, 0, 0] }, barMaxWidth: 14 }, { name: '綠燈', type: 'bar', stack: 'a', data: M.counts12.map(x => -x[2]), itemStyle: { color: cv('--green'), borderRadius: [0, 0, 3, 3] } }] }), true);
   const S2 = M.series || {};
   if (S2.conc) { const l = S2.conc.data.at(-1); $('#tConc').textContent = `不動產貸款集中度 ${l[1].toFixed(2)}%（${l[0].replace('-', '/')}）`; lineChart('cConc', [S2.conc], { y: 35, yl: '35%' }); }
@@ -409,7 +456,7 @@ function cnView() {
   const sumR = (r) => C.cnt[r].reduce((a, v, mi) => a + (inPer(mi) ? v : 0), 0);
   const REG = C.regions; const R7 = REG.slice(1);
   const barO = (cats, vals, cols, horiz) => { const o = bo(); return Object.assign(o, { legend: { show: false }, grid: { left: 8, right: horiz ? 40 : 8, top: 22, bottom: 6, containLabel: true }, tooltip: { trigger: 'axis', confine: true, axisPointer: { type: 'shadow' } },
-    [horiz ? 'yAxis' : 'xAxis']: ax(o, { type: 'category', data: cats, axisLabel: { interval: 0, rotate: !horiz && cats.length > 7 ? 40 : 0, color: cv('--text'), fontSize: fz(10.5) } }), [horiz ? 'xAxis' : 'yAxis']: ax(o, { type: 'value' }),
+    [horiz ? 'yAxis' : 'xAxis']: ax(o, { type: 'category', data: cats, axisLabel: { interval: 0, rotate: !horiz && cats.length > 5 ? 40 : 0, color: cv('--text'), fontSize: fz(10.5) } }), [horiz ? 'xAxis' : 'yAxis']: ax(o, { type: 'value' }),
     series: [{ type: 'bar', barMaxWidth: horiz ? 14 : 26, data: vals.map((v, k) => ({ value: v, itemStyle: { color: Array.isArray(cols) ? cols[k] : cols, borderRadius: horiz ? [0, 3, 3, 0] : [3, 3, 0, 0] } })), label: { show: true, position: horiz ? 'right' : 'top', fontSize: fz(10), color: cv('--text'), formatter: (p) => fmt(p.value) } }] }); };
   // ①
   $('#tCn1').textContent = `六都及新竹縣市解約件數（${pTxt}）`;
@@ -515,13 +562,13 @@ function preView() {
   const towns = CK && r !== '全國' && r !== '新竹縣市' ? Object.keys(CK.data).filter(k => k.startsWith(r + '|')).map(k => k.split('|')[1]).sort((a, b) => a.localeCompare(b, 'zh-Hant')) : [];
   if (!towns.includes(ST.preTown)) ST.preTown = '全部'; const tw = ST.preTown;
   $('#preReg').innerHTML = regs.map(n => `<option ${n === r ? 'selected' : ''}>${n}</option>`).join('');
-  $('#preReg').onchange = (e) => { ST.preReg = e.target.value; ST.preTown = '全部'; preView(); };
+  $('#preReg').onchange = (e) => { ST.preReg = e.target.value; ST.preTown = '全部'; preView(); remView(); };
   $('#preTown').innerHTML = '<option>全部</option>' + towns.map(n => `<option ${n === tw ? 'selected' : ''}>${n}</option>`).join(''); $('#preTown').disabled = !towns.length;
-  $('#preTown').onchange = (e) => { ST.preTown = e.target.value; preView(); };
+  $('#preTown').onchange = (e) => { ST.preTown = e.target.value; preView(); remView(); };
   // 交易軸、解約軸各自選擇「年度」或「管制期間」
   const hasM = !!(CK && CK.m); const UI = (CAN && CAN.ui) || {}; const MM = hasM ? (ST.preMM || (CK.m[UI.mm] ? UI.mm : 'YY')) : 'YY';
   // 年份、日期隨桌面版「民國紀年」設定
-  const ROC = !!UI.roc; const yy = (y) => ROC ? String(+y - 1911) : String(y); const dFull = (s) => s ? s.replace(/^(\d{4})/, (t) => yy(t)) : s; const isR = /R/.test(MM);
+  const ROC = isRoc(); const yy = (y) => String(aY(y)); const dFull = (s) => s ? s.replace(/^(\d{4})/, (t) => yy(t)) : s; const isR = /R/.test(MM);
   $('#preMD').value = MM[0]; $('#preMC').value = MM[1]; $('#preMD').disabled = $('#preMC').disabled = !hasM;
   $('#preMD').onchange = $('#preMC').onchange = () => { ST.preMM = $('#preMD').value + $('#preMC').value; preView(); };
   const MS = hasM ? CK.m[MM] : null; const DLm = MS ? MS.dl : null, CLm = MS ? MS.cl : null;
@@ -593,7 +640,7 @@ function preView() {
 
 /* ---------- 圖表共用 ---------- */
 const CH = {};
-function ch(id) { const el = document.getElementById(id); if (!el) return null; if (CH[id] && CH[id].getDom() === el) return CH[id]; if (CH[id]) CH[id].dispose(); CH[id] = echarts.init(el); return CH[id]; }
+function ch(id) { const el = document.getElementById(id); if (!el) return null; if (CH[id] && CH[id].getDom() === el) return CH[id]; if (CH[id]) CH[id].dispose(); CH[id] = echarts.init(el); { const c = CH[id], so = c.setOption.bind(c); c.setOption = (o, ...r) => so(eraOpt(o), ...r); } return CH[id]; }
 window.addEventListener('resize', () => Object.values(CH).forEach(c => c.resize()));
 function bo() { const t = cv('--text'), m = cv('--muted'), l = cv('--line'); return { animationDuration: 400, backgroundColor: 'transparent', textStyle: { fontFamily: cv('--font'), color: t }, tooltip: { trigger: 'axis', confine: true, backgroundColor: cv('--card'), borderColor: l, textStyle: { color: t, fontSize: fz(12) } },
   legend: { top: 0, textStyle: { color: m, fontSize: fz(11) }, itemWidth: 14, itemHeight: 8, type: 'scroll' }, grid: { left: 42, right: 12, top: 30, bottom: 28, containLabel: false }, _a: { axisLine: { lineStyle: { color: l } }, axisLabel: { color: m, fontSize: fz(10) }, splitLine: { lineStyle: { color: l } } } }; }
@@ -612,13 +659,15 @@ function openFs() {
   $$('#fszBtns button').forEach(b => b.onclick = () => { applyFs(+b.dataset.px); $$('#fszBtns button').forEach(x => x.classList.toggle('on', x === b)); refresh(); });
   const th = (t) => { document.documentElement.dataset.theme = t; try { localStorage.setItem('m_theme', t); } catch (e) {} refresh(); };
   $('#thLight').onclick = () => th('light'); $('#thDark').onclick = () => th('dark');
+  const er = (v) => { ST.era = v; try { localStorage.setItem('m_era', v); } catch (e) {} $('#erRoc').classList.toggle('on', v === 'roc'); $('#erAd').classList.toggle('on', v === 'ad'); refresh(); eraWalk(document.body); };
+  $('#erRoc').classList.toggle('on', isRoc()); $('#erAd').classList.toggle('on', !isRoc()); $('#erRoc').onclick = () => er('roc'); $('#erAd').onclick = () => er('ad');
   $('#shFs').style.display = 'block';
 }
 /* ---------- 分享：連結帶入目前頁面與區域，QR code 於本機產生 ---------- */
 function stateHash() { const q = new URLSearchParams({ tab: ST.tab, cat: ST.cat }); if (ST.city >= 0) q.set('c', ST.city); if (ST.town >= 0) q.set('t', ST.town); return '#' + q.toString(); }
 function readHash() { try { const q = new URLSearchParams(location.hash.slice(1)); if (!q.has('tab')) return; ST.tab = q.get('tab'); if (q.has('cat')) ST.cat = q.get('cat'); ST.city = q.has('c') ? +q.get('c') : -1; ST.town = q.has('t') ? +q.get('t') : -1; } catch (e) {} }
 function shareUrl() { return location.href.split('#')[0] + stateHash(); }
-const TABNAME = { mon: '監測', home: '實價概況', trend: '價格趨勢', town: '行政區', report: '統計圖表', map: '地圖' };
+const TABNAME = { pre: '預售屋', mon: '監測', mkt: '實價行情', report: '統計圖表', map: '地圖' };
 function openShare() {
   const url = shareUrl(); const title = `不動產分析儀表板｜${TABNAME[ST.tab] || ''}${ST.tab === 'mon' ? '' : '｜' + areaName()}`;
   $('#shareSub').textContent = title; $('#shareUrl').textContent = url;
@@ -647,9 +696,9 @@ function refresh() {
   $$('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + ST.tab));
   const isMon = ST.tab === 'mon' || ST.tab === 'pre'; $('#bar2').style.display = isMon ? 'none' : ''; $('#demo').style.display = META.demo && !isMon ? 'block' : 'none';
   if (!isMon) $('#btnArea').textContent = areaName();
-  const A = AGG[ST.cat]; $('#hsub').textContent = ST.tab === 'pre' && MON && MON.presale ? `預售屋｜解約資料至 ${CAN && CAN.ui && CAN.ui.roc ? MON.presale.cut.replace(/^(\d{4})-/, (t, y) => (y - 1911) + '/') : MON.presale.cut.replace('-', '/')}` : isMon ? (MON ? `評估季別 ${qLong(MON.latestQ)}` : APPVER) : A ? `${CATS[ST.cat].name}｜資料至 ${mLong(lastM(A))}` : APPVER;
-  try { ({ mon: monView, pre: preView, home: home, trend: trend, town: town, report: reportList, map: mapView })[ST.tab](); } catch (e) { console.error(e); }
-  setTimeout(() => Object.values(CH).forEach(c => c.resize()), 50);
+  const A = AGG[ST.cat]; $('#hsub').textContent = ST.tab === 'pre' && MON && MON.presale ? `預售屋｜解約資料至 ${aY(MON.presale.cut.slice(0, 4))}/${MON.presale.cut.slice(5)}` : isMon ? (MON ? `評估季別 ${qLong(MON.latestQ)}` : APPVER) : A ? `${CATS[ST.cat].name}｜資料至 ${mLong(lastM(A))}` : APPVER;
+  try { ({ mon: monView, pre: () => { preView(); remView(); }, mkt: () => { for (const f of [home, trend, town]) { try { f(); } catch (e) { console.error(e); } } }, report: reportList, map: mapView })[ST.tab](); } catch (e) { console.error(e); }
+  setTimeout(() => { Object.values(CH).forEach(c => c.resize()); try { jumps(); } catch (e) {} }, 50);
 }
 function series(A, key, L, g) { return A[key][L].med[g]; }
 function home() {
@@ -730,15 +779,31 @@ function town() {
   { const SIX = ['臺北市', '新北市', '桃園市', '臺中市', '臺南市', '高雄市']; const ok = rows.filter(r => cityI < 0 ? SIX.includes(nm(r.i)) : (r.n >= 200 && W.P12[lv].cnt[r.i] >= 200)); const byP = ok.slice().sort((a, b) => b.p - a.p), byY = ok.filter(r => Number.isFinite(r.y)).sort((a, b) => b.y - a.y), byN = ok.slice().sort((a, b) => b.n - a.n); const u = ST.cat === 'rent' ? '元' : '萬元';
     brief('bTown', `${cityI < 0 ? '各縣市' : META.cities[cityI][1] + '各行政區'}｜${C.name}｜近 12 個月`, byP.length ? `單價最高為<b>${nm(byP[0].i)}</b>（每坪 ${fmt(byP[0].p, ST.cat === 'rent' ? 0 : 1)} ${u}）${byY.length ? `；漲幅最大為<b>${nm(byY[0].i)}</b>（${pct(byY[0].y)}）${byY.length > 1 ? (Math.abs(byY.at(-1).y) < 0.0005 ? `，<b>${nm(byY.at(-1).i)}</b>大致持平` : `，${byY.at(-1).y < 0 ? '跌幅最大' : '漲幅最小'}為<b>${nm(byY.at(-1).i)}</b>（${pct(byY.at(-1).y)}）`) : ''}` : ''}。` : '樣本不足。', (byN.length ? (cityI < 0 ? '（縣市比較以六都為範圍；其他縣市交易組合變動大，中位數易失真。）' : '（漲跌幅僅比較近兩年各達 200 筆以上之行政區。）') : '') + (byN.length ? `交易最熱絡為${nm(byN[0].i)}，近 12 個月 ${fmt(byN[0].n)} 筆。點選下方各列可切換區域。` : '')); }
   $('#twSub').textContent = `近 12 個月｜${C.name}｜點選可切換區域${canYield ? '｜報酬率＝租金×12÷房價（近24月）' : ''}`;
-  $('#twList').innerHTML = rows.map((r, k) => `<div class="it" data-i="${r.i}"><div class="rank">${k + 1}</div><div class="nm"><b>${nm(r.i)}</b><small>${fmt(r.n)} 筆${Number.isFinite(r.yd) ? `｜報酬率 ${(r.yd * 100).toFixed(2)}%` : ''}</small></div>${spark(r.sp)}<div class="vv"><b>${fmt(r.p, ST.cat === 'rent' ? 0 : 1)}</b><small class="${r.y >= 0 ? 'up' : 'down'}">${pct(r.y)}</small></div></div>`).join('') || '<div class="muted">無資料</div>';
-  $$('#twList .it').forEach(el => el.onclick = () => { const i = +el.dataset.i; if (cityI < 0) { ST.city = i; ST.town = -1; } else { ST.city = cityI; ST.town = i; } ST.tab = 'home'; refresh(); window.scrollTo(0, 0); });
-  // 近期建案
-  $('#remCard').style.display = REM ? '' : 'none';
-  if (REM) { const rows2 = REM.rows.filter(r => (cityI < 0 || r[1] === cityI) && (L !== 'T' || r[2] === g)).slice(0, 30);
-    $('#remSub').textContent = `${areaName()}｜依申報月份由新到舊，共 ${fmt(REM.rows.filter(r => (cityI < 0 || r[1] === cityI) && (L !== 'T' || r[2] === g)).length)} 案`;
-    const cc = (r) => META.cities[r[1]][0];
-    $('#remList').innerHTML = rows2.map(r => `<div class="it"><div class="nm"><b class="rw${cc(r)}">${esc(r[6]) || '（未命名）'}</b><small class="rw${cc(r)}">${META.towns[r[2]][1]}｜${esc(r[7])}<br>${esc(r[9])}</small></div><div class="vv"><b>${r[3] ? fmt(r[3]) + ' 戶' : '–'}</b><small class="muted">${mLab(r[0])}</small></div></div>`).join('') || '<div class="muted">無資料</div>'; }
+  $('#twList').innerHTML = rows.map((r, k) => `<div class="it" data-i="${r.i}"><div class="rank">${k + 1}</div><div class="nm"><b>${nm(r.i)}</b><small><span>${fmt(r.n)} 筆</span>${Number.isFinite(r.yd) ? `｜<span>報酬率 ${(r.yd * 100).toFixed(2)}%</span>` : ''}</small></div>${spark(r.sp)}<div class="vv"><b>${fmt(r.p, ST.cat === 'rent' ? 0 : 1)}</b><small class="${r.y >= 0 ? 'up' : 'down'}">${pct(r.y)}</small></div></div>`).join('') || '<div class="muted">無資料</div>';
+  $$('#twList .it').forEach(el => el.onclick = () => { const i = +el.dataset.i; if (cityI < 0) { ST.city = i; ST.town = -1; } else { ST.city = cityI; ST.town = i; } ST.tab = 'mkt'; refresh(); window.scrollTo(0, 0); });
+
 }
+
+/* ---------- 頁內小目錄（跳到段落） ---------- */
+const JUMPS = { pre: ['jPre', [['s-pre-tx', '交易量與單價'], ['s-pre-can', '解約'], ['s-pre-cn', '件數與持有'], ['s-pre-gr', '集團排行'], ['s-pre-pj', '建案排行'], ['s-pre-rem', '近期建案']]],
+  mkt: ['jMkt', [['s-mkt-ov', '概況'], ['s-mkt-pr', '價格'], ['s-mkt-vol', '交易量與結構'], ['s-mkt-tw', '行政區排行']]],
+  mon: ['jMon', [['s-mon-res', '評估結論'], ['s-mon-ind', '總體指標'], ['s-mon-wv', '管制沿革']]] };
+function jumps() { const J = JUMPS[ST.tab]; if (!J) return; const el = document.getElementById(J[0]); if (!el) return;
+  const vis = J[1].filter(([id]) => { const t = document.getElementById(id); return t && t.offsetParent !== null && !(t.closest('[hidden]')); });
+  el.innerHTML = vis.map(([id, l]) => `<button data-s="${id}">${l}</button>`).join('');
+  $$('button', el).forEach(b => b.onclick = () => { const t = document.getElementById(b.dataset.s); if (!t) return; const off = ($('header').offsetHeight || 0) + el.offsetHeight + 8; window.scrollTo({ top: t.getBoundingClientRect().top + window.scrollY - off, behavior: 'smooth' }); });
+  document.documentElement.style.setProperty('--hh', ($('header').offsetHeight || 0) + 'px'); }
+setTimeout(() => { try { jumps(); } catch (e) {} }, 800);
+/* ---------- 近期預售建案（依預售屋頁之縣市、行政區） ---------- */
+function remView() { const box = $('#remBox'); if (!box) return; box.style.display = REM ? '' : 'none'; if (!REM) return;
+  const r = ST.preReg || '全國', tw = ST.preTown || '全部';
+  const cis = r === '全國' ? null : META.cities.map((c, k) => [c[1], k]).filter(([n]) => r === '新竹縣市' ? /^新竹[縣市]$/.test(n) : n === r).map(([, k]) => k);
+  const ti = tw !== '全部' && cis ? META.towns.findIndex(t => cis.includes(t[0]) && t[1] === tw) : -1;
+  const all = REM.rows.filter(x => (!cis || cis.includes(x[1])) && (ti < 0 || x[2] === ti)); const rows2 = all.slice(0, 30);
+  $('#remSub').textContent = `${r}${tw !== '全部' ? tw : ''}｜依申報月份由新到舊，共 ${fmt(all.length)} 案（列出前 30 案）`;
+  const cc = (x) => META.cities[x[1]][0];
+  $('#remList').innerHTML = rows2.map(x => `<div class="it"><div class="nm"><b class="rw${cc(x)}">${esc(x[6]) || '（未命名）'}</b><small class="rw${cc(x)}">${META.cities[x[1]][1]}${META.towns[x[2]][1] === META.cities[x[1]][1] ? '' : META.towns[x[2]][1]}｜${esc(x[7])}<br>${esc(x[9])}</small></div><div class="vv"><b>${x[3] ? fmt(x[3]) + ' 戶' : '–'}</b><small class="muted">${mLab(x[0])}</small></div></div>`).join('') || '<div class="muted">無資料</div>';
+  setTimeout(jumps, 0); }
 
 /* ---------- 例行報告 ---------- */
 function reportList() {
