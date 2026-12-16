@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="不動產分析">
-<meta name="version" content="行動版 v3.3">
+<meta name="version" content="行動版 v3.4">
 <title>不動產分析儀表板（行動版）</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
@@ -271,7 +271,7 @@ const mLong = (m) => { const t = m + M0; return `${Math.floor(t / 12)}年${t % 1
 const FK = () => (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) / 16; const fz = (n) => Math.round(n * 1.15 * FK() * 10) / 10;
 const ST = { cat: 'biz', city: -1, town: -1, tab: 'pre', rng: 36, map: 'price', rp: null, rpF: 'Q', rpV: 'raw', rpR: new Set([0, 1, 2, 3, 4, 5, 6]), twSort: 'p', twWin: 12, fpReg: 0, bandReg: 1 };
 let META, AGG = {}, MAPD = {}, REM = null, REP = null, MON = null, CAN = null, PFX = 'data/';
-const APPVER = '行動版 v3.3';
+const APPVER = '行動版 v3.4';
 const fmt = (v, d = 0) => v == null || !Number.isFinite(v) ? '–' : v.toLocaleString('zh-TW', { minimumFractionDigits: d, maximumFractionDigits: d });
 const pct = (r, d = 1) => Number.isFinite(r) ? (r >= 0 ? '+' : '') + (r * 100).toFixed(d) + '%' : '–';
 const cv = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
