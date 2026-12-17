@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="不動產分析">
-<meta name="version" content="行動版 v4.6">
+<meta name="version" content="行動版 v4.7">
 <title>不動產分析儀表板（行動版）</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
@@ -187,6 +187,36 @@ section.view>.jump+.sech,section.view>.jump+.brief+.card.flt+.sech{margin-top:.6
 #grT,#pjT,#drT{table-layout:auto!important}#grT th,#grT td,#pjT th,#pjT td,#drT th,#drT td{word-break:normal!important;white-space:nowrap}#grT td.l,#pjT td.l,#drT td.l,#grT th.l,#pjT th.l,#drT th.l{white-space:normal!important;min-width:7.5em}
 #grT th:first-child,#pjT th:first-child,#drT th:first-child{width:auto!important}
 .tw{overflow-x:auto}
+/* ---------- 平板：直向（≥760px）兩欄、橫向寬螢幕（≥1260px）三欄；卡片並排，表格、目錄與段落標題跨欄 ---------- */
+@media (min-width:760px){
+  main{max-width:1500px;padding:1rem 1.4rem 1.6rem}
+  header{padding-left:max(1.4rem,var(--safel,0px));padding-right:max(1.4rem,var(--safer,0px))}
+  .view.on{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem 1.1rem;align-items:start}
+  .view.on>*{min-width:0}
+  .view.on>.card,.view.on>div>.card{margin-bottom:0}
+  #cnBox:not([hidden]),#grBox:not([hidden]),#pjBox:not([hidden]),#remBox{display:contents}
+  .view.on .jump,.view.on .sech,.view.on .brief,.view.on .kpis,.view.on .card.flt,#monTop,#v-map>*,#v-report>*,.view.on .card:has(table),.view.on .card:has(.tw),#cancelCard,#ins{grid-column:1/-1}
+  .view.on #remBox>.card{grid-column:1/-1}
+  .jump{margin:0 0 .2rem;border-radius:12px;border:1px solid var(--line)}
+  .sech{margin:.8rem .1rem .1rem!important}
+  .chart{height:19rem}.chart.t{height:22rem}.chart.s{height:16rem}
+  .kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .fgrid{grid-template-columns:repeat(auto-fit,minmax(9rem,1fr))}
+  .card.flt .fgrid{grid-template-columns:repeat(2,minmax(0,16rem))}
+  nav#bn{justify-content:center}nav#bn button{flex:0 1 9.5rem}
+  .sheet .pn{left:50%;right:auto;width:min(46rem,100vw);transform:translateX(-50%);border-radius:20px 20px 0 0}
+  .sheet.full .pn{width:min(64rem,100vw);border-radius:0}
+  @keyframes up{from{transform:translate(-50%,30px);opacity:.4}to{transform:translate(-50%,0);opacity:1}}
+  #evTip{left:50%;right:auto;width:min(40rem,92vw);transform:translateX(-50%)}
+  #rpList,.rplist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.2rem 1.2rem}
+}
+@media (min-width:1260px){
+  .view.on{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .chart{height:18rem}.chart.t{height:21rem}.chart.s{height:15.5rem}
+  #rpList,.rplist{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+/* 平板橫向但高度有限（如 1180×820）：圖表略矮，一屏可看到更多 */
+@media (min-width:760px) and (orientation:landscape) and (max-height:900px){ .chart{height:16.5rem}.chart.t{height:19rem}.chart.s{height:14rem} }
 @media (prefers-reduced-motion:reduce){.view.on{animation:none}.sheet .pn{animation:none}}
 </style>
 </head>
@@ -203,8 +233,8 @@ section.view>.jump+.sech,section.view>.jump+.brief+.card.flt+.sech{margin-top:.6
     <h3 class="sech" id="s-mon-res">評估結論</h3>
     <div class="card" id="monTop"></div>
     <div class="card"><h3>十項評估指標</h3><div class="sub">點選各項可檢視判定依據</div><div id="monLamps"></div></div>
-    <div class="card"><h3>近八季燈號</h3><div class="sub" id="monGridSub"></div><div id="monGrid" style="overflow-x:auto"></div></div>
     <div class="card"><h3>本期重點</h3><ol class="pts" id="monPts"></ol></div>
+    <div class="card"><h3>近八季燈號</h3><div class="sub" id="monGridSub"></div><div id="monGrid" style="overflow-x:auto"></div></div>
     <h3 class="sech" id="s-mon-ind">總體指標</h3>
     <div class="card"><h3>紅燈與綠燈項數</h3><div class="sub">各季紅燈（向上）與綠燈（向下）項數；虛線為管制措施調整時點</div><div id="cMonTl" class="chart s"></div></div>
     <div class="card"><h3 id="tConc">不動產貸款集中度</h3><div class="sub">不動產貸款 ÷ 總放款；紅線為 35% 警戒水準</div><div id="cConc" class="chart"></div></div>
@@ -222,7 +252,7 @@ section.view>.jump+.sech,section.view>.jump+.brief+.card.flt+.sech{margin-top:.6
     <div class="card"><h3 id="tPreN">預售屋交易量</h3><div class="sub">住宅類預售屋買賣，依交易月份（實價登錄）</div><div id="cPreN" class="chart s"></div></div>
     <div class="card"><h3 id="tPreP">預售屋成交單價</h3><div class="sub">二樓以上住宅中位單價（萬元／坪）</div><div id="cPreP" class="chart s"></div></div>
     <h3 class="sech" id="s-pre-can">解約</h3>
-    <div class="card"><h3 id="tPreM">預售屋解約：交易年度 × 解約年度</h3><div class="sub">由下而上為交易年度、每欄為解約年度，數字為解約件數</div><div class="fgrid" style="margin:.2rem 0 .5rem"><label><span>交易切分</span><select class="msel" id="preMD"><option value="Y">年度</option><option value="R">管制期間</option></select></label><label><span>解約切分</span><select class="msel" id="preMC"><option value="Y">年度</option><option value="R">管制期間</option></select></label><label><span>2021 交易</span><select class="msel" id="preE"><option value="1">含 2021 年以前</option><option value="0">僅 2021/7 起</option></select></label></div><div id="cPreM" class="chart t"></div></div>
+    <div class="card"><h3 id="tPreM">預售屋解約：交易年度 × 解約年度</h3><div class="sub">由下而上為交易年度、每欄為解約年度，數字為解約件數</div><div class="fgrid" style="margin:.2rem 0 .5rem"><label><span>交易切分</span><select class="msel" id="preMD"><option value="Y">年度</option><option value="R">管制期間</option></select></label><label><span>解約切分</span><select class="msel" id="preMC"><option value="Y">年度</option><option value="R">管制期間</option></select></label><label><span>2021 交易</span><select class="msel" id="preE"><option value="1">含 2021 年以前</option><option value="0">僅 2021 年</option></select></label></div><div id="cPreM" class="chart t"></div></div>
     <div class="card"><h3 id="tPreR">各交易年度累計解約率</h3><div class="sub">至今解約件數 ÷ 當年交易件數</div><div id="cPreR" class="chart s"></div></div>
     <div class="src" id="preSrc"></div>
     <div id="cnBox" hidden>
@@ -358,7 +388,7 @@ const mLong = (m) => { const t = m + M0; return `${eY(Math.floor(t / 12))}年${t
 const FK = () => (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) / 16; const fz = (n) => Math.round(n * 1.15 * FK() * 10) / 10;
 const ST = { era: 'roc', rOn: true, cat: 'biz', city: -1, town: -1, tab: 'pre', rng: 36, map: 'price', rp: null, rpF: 'Q', rpV: 'raw', rpR: new Set([0, 1, 2, 3, 4, 5, 6]), twSort: 'p', twWin: 12, fpReg: 0, bandReg: 1 };
 let META, AGG = {}, MAPD = {}, REM = null, REP = null, MON = null, CAN = null, PFX = 'data/';
-const APPVER = '行動版 v4.6';
+const APPVER = '行動版 v4.7';
 const fmt = (v, d = 0) => v == null || !Number.isFinite(v) ? '–' : v.toLocaleString('zh-TW', { minimumFractionDigits: d, maximumFractionDigits: d });
 const pct = (r, d = 1) => Number.isFinite(r) ? (r >= 0 ? '+' : '') + (r * 100).toFixed(d) + '%' : '–';
 const cv = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
