@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="不動產分析">
-<meta name="version" content="行動版 v4.1">
+<meta name="version" content="行動版 v4.6">
 <title>不動產分析儀表板（行動版）</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
@@ -177,6 +177,7 @@ section.view>.jump+.sech,section.view>.jump+.brief+.card.flt+.sech{margin-top:.6
 .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:.5rem .7rem}.fgrid label{display:flex;flex-direction:column;gap:.2rem;font-size:.8rem;color:var(--muted)}.fgrid .msel{width:100%}
 .card.flt{padding:.8rem .9rem}
 #remBox .card>h3{display:none}
+.seg2{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem}.seg2>span{font-size:.8rem;color:var(--muted);margin-right:.2rem}.seg2 button{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:999px;padding:.32rem .8rem;font-size:.9rem;white-space:nowrap}.seg2 button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
 #evTip{position:fixed;left:.7rem;right:.7rem;bottom:calc(4.6rem + var(--safeb,0px));z-index:3000;display:none;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.22);padding:.8rem .9rem;font-size:.9rem;line-height:1.65;max-height:45vh;overflow:auto}
 #evTip .evh{display:flex;gap:.5rem;align-items:center}#evTip .evh b{flex:1}#evTip .evx{color:var(--muted);padding:0 .2rem}
 #evTip .evk{font-weight:700;color:#fff;background:#55606e;border-radius:6px;padding:0 .45rem}#evTip .evk.ease{background:#1e7046}
@@ -216,12 +217,12 @@ section.view>.jump+.sech,section.view>.jump+.brief+.card.flt+.sech{margin-top:.6
   <section class="view" id="v-pre">
     <div class="jump" id="jPre"></div>
     <div class="brief" id="bPre"></div>
-    <div class="card flt"><div class="fgrid"><label><span>縣市</span><select class="msel" id="preReg"></select></label><label><span>行政區</span><select class="msel" id="preTown"></select></label></div><div class="sub" style="margin:.4rem 0 0">適用於本頁交易量、單價、解約矩陣與累計解約率、近期預售建案</div></div>
+    <div class="card flt"><div class="fgrid"><label><span>縣市</span><select class="msel" id="preReg"></select></label><label><span>行政區</span><select class="msel" id="preTown"></select></label></div><div id="preScope" class="seg2" style="margin-top:.55rem"><span>統計口徑</span><button data-a="0">住宅（房地）</button><button data-a="1">全部預售屋</button></div><div class="sub" style="margin:.4rem 0 0" id="preScopeSub">適用於本頁交易量、單價、解約矩陣與累計解約率、近期預售建案</div></div>
     <h3 class="sech" id="s-pre-tx">交易量與單價</h3>
     <div class="card"><h3 id="tPreN">預售屋交易量</h3><div class="sub">住宅類預售屋買賣，依交易月份（實價登錄）</div><div id="cPreN" class="chart s"></div></div>
     <div class="card"><h3 id="tPreP">預售屋成交單價</h3><div class="sub">二樓以上住宅中位單價（萬元／坪）</div><div id="cPreP" class="chart s"></div></div>
     <h3 class="sech" id="s-pre-can">解約</h3>
-    <div class="card"><h3 id="tPreM">預售屋解約：交易年度 × 解約年度</h3><div class="sub">由下而上為交易年度、每欄為解約年度，數字為解約件數</div><div class="fgrid" style="margin:.2rem 0 .5rem"><label><span>交易切分</span><select class="msel" id="preMD"><option value="Y">年度</option><option value="R">管制期間</option></select></label><label><span>解約切分</span><select class="msel" id="preMC"><option value="Y">年度</option><option value="R">管制期間</option></select></label></div><div id="cPreM" class="chart t"></div></div>
+    <div class="card"><h3 id="tPreM">預售屋解約：交易年度 × 解約年度</h3><div class="sub">由下而上為交易年度、每欄為解約年度，數字為解約件數</div><div class="fgrid" style="margin:.2rem 0 .5rem"><label><span>交易切分</span><select class="msel" id="preMD"><option value="Y">年度</option><option value="R">管制期間</option></select></label><label><span>解約切分</span><select class="msel" id="preMC"><option value="Y">年度</option><option value="R">管制期間</option></select></label><label><span>2021 交易</span><select class="msel" id="preE"><option value="1">含 2021 年以前</option><option value="0">僅 2021/7 起</option></select></label></div><div id="cPreM" class="chart t"></div></div>
     <div class="card"><h3 id="tPreR">各交易年度累計解約率</h3><div class="sub">至今解約件數 ÷ 當年交易件數</div><div id="cPreR" class="chart s"></div></div>
     <div class="src" id="preSrc"></div>
     <div id="cnBox" hidden>
@@ -348,13 +349,16 @@ function evTip(p) { if (!p || p.componentType !== 'markLine' || !p.data || !p.da
   t.innerHTML = `<div class="evh"><span class="evk ${e.kind}">${e.id}</span><b>${esc(e.name || '')}</b><span class="evx">✕</span></div><div class="evd">生效日 ${aY(y)}/${+m}/${+d}</div>${ch ? `<ul>${ch}</ul>` : ''}`;
   t.style.display = 'block'; clearTimeout(evTip.h); evTip.h = setTimeout(() => { t.style.display = 'none'; }, 9000); }
 document.addEventListener('scroll', () => { const t = document.getElementById('evTip'); if (t) t.style.display = 'none'; }, { passive: true });
+/* 預售屋統計口徑：住宅（房地）或全部預售屋（含店面、辦公、車位等） */
+const preAll = () => !!(ST.preAll && CAN && CAN.all);
+const CX = () => !preAll() ? CAN : Object.assign({}, CAN, CAN.all, { cohort: Object.assign({}, CAN.cohort, CAN.all.cohort) });
 const M0 = 1200; const mLab = (m) => { const t = m + M0; return `${eY(Math.floor(t / 12))}/${String(t % 12 + 1).padStart(2, '0')}`; };
 const qLong = (q) => { const m = String(q || '').match(/^(\d{4})Q(\d)$/); return m ? `${aY(m[1])}年第${m[2]}季` : q; };
 const mLong = (m) => { const t = m + M0; return `${eY(Math.floor(t / 12))}年${t % 12 + 1}月`; };
 const FK = () => (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) / 16; const fz = (n) => Math.round(n * 1.15 * FK() * 10) / 10;
 const ST = { era: 'roc', rOn: true, cat: 'biz', city: -1, town: -1, tab: 'pre', rng: 36, map: 'price', rp: null, rpF: 'Q', rpV: 'raw', rpR: new Set([0, 1, 2, 3, 4, 5, 6]), twSort: 'p', twWin: 12, fpReg: 0, bandReg: 1 };
 let META, AGG = {}, MAPD = {}, REM = null, REP = null, MON = null, CAN = null, PFX = 'data/';
-const APPVER = '行動版 v4.1';
+const APPVER = '行動版 v4.6';
 const fmt = (v, d = 0) => v == null || !Number.isFinite(v) ? '–' : v.toLocaleString('zh-TW', { minimumFractionDigits: d, maximumFractionDigits: d });
 const pct = (r, d = 1) => Number.isFinite(r) ? (r >= 0 ? '+' : '') + (r * 100).toFixed(d) + '%' : '–';
 const cv = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -393,6 +397,11 @@ function start() {
   if (META.demo && ST.tab !== 'mon') $('#demo').style.display = 'block';
   (META.fonts || []).forEach(c => { const st = document.createElement('style'); st.textContent = `@font-face{font-family:"rw${c}";src:url(fonts/${c}.woff)}.rw${c}{font-family:"rw${c}",var(--font)}`; document.head.appendChild(st); });
   readHash(); if (/^(home|trend|town)$/.test(ST.tab)) ST.tab = 'mkt';
+  try { ST.preAll = localStorage.getItem('m_preall') === '1'; const pe = localStorage.getItem('m_preearly'); if (pe) ST.preEarly = pe === '1'; } catch (e) {}
+  { const box = $('#preScope'); if (box) { if (!(CAN && CAN.all)) box.style.display = 'none';
+    const sync = () => { $$('button', box).forEach(b => b.classList.toggle('on', (b.dataset.a === '1') === preAll()));
+      const sub = $('#preScopeSub'); if (sub) sub.textContent = preAll() ? '全部預售屋（含店面、辦公、車位等；單價不含單獨車位交易）：套用交易量、單價、解約矩陣、累計解約率、解約件數與持有期間及明細；集團／建案排行仍為住宅' : '住宅（房地）：套用本頁交易量、單價、解約矩陣與累計解約率、解約件數與持有期間'; };
+    $$('button', box).forEach(b => b.onclick = () => { ST.preAll = b.dataset.a === '1'; try { localStorage.setItem('m_preall', ST.preAll ? '1' : '0'); } catch (e) {} sync(); refresh(); }); sync(); } }
   if (!AGG[ST.cat]) ST.cat = Object.keys(CATS).find(k => AGG[k]) || 'biz';
   if (ST.city >= (META.cities || []).length) ST.city = -1; if (ST.town >= META.towns.length) ST.town = -1;
   $('#catSeg').innerHTML = Object.entries(CATS).map(([k, v]) => `<button data-c="${k}" style="--c:${v.c}" ${AGG[k] ? '' : 'disabled'}>${v.name}</button>`).join('');
@@ -475,7 +484,7 @@ const CNCOL = { '全國': '#4a5568', '臺北市': '#3d6a9e', '新北市': '#5e8f
 const CNPAL = ['#3d6a9e', '#c4935a', '#5e8f72', '#b8675f', '#8a7bb0', '#4f9aa3', '#a8964f', '#7d6b5d', '#6b7f99', '#a07088', '#7f9a55', '#4a5568'];
 const rocQ = (lab) => { const [y, m] = lab.split('/').map(Number); return `${y}Q${Math.floor((m - 1) / 3) + 1}`; };
 function cnView() {
-  const C = CAN; $('#cnBox').hidden = !C; if (!C) return;
+  const C = CX(); $('#cnBox').hidden = !C; if (!C) return;
   const M = C.months, NM = M.length; const qs = [...new Set(M.map(rocQ))];
   // 只列完整季
   const lastLab = M[NM - 1]; const lm = +lastLab.split('/')[1]; const qFull = lm % 3 === 0 ? qs : qs.slice(0, -1);
@@ -543,7 +552,7 @@ function pjView() {
 }
 /* 點選圖表 → 明細（建案／集團／區域），預設依件數排序 */
 function mDrill(sel, title, DR, allowReg) {
-  const P = CAN && CAN.projects; if (!P) return;
+  const P = CAN && CX().projects; if (!P) return;
   const st = mDrill.st = mDrill.st && mDrill.st.title === title ? mDrill.st : { title, v: 'pj', sort: 'n', dir: -1 };
   if (!allowReg && st.v === 'reg') st.v = 'pj';
   const regOf = (cn) => /新竹/.test(cn) ? '新竹縣市' : cn;
@@ -589,7 +598,7 @@ function grView() {
 function preView() {
   try { cnView(); grView(); pjView(); } catch (e) { console.error(e); }
   const P = MON && MON.presale; if (!P) return;
-  const CK = CAN && CAN.cohort ? CAN.cohort : null;   // 實價登錄計算之縣市、行政區交易年度 × 解約年度
+  const CK = CAN && CAN.cohort ? CX().cohort : null;   // 實價登錄計算之縣市、行政區交易年度 × 解約年度
   const cityKeys = CK ? Object.keys(CK.data).filter(k => !k.includes('|')) : [];
   const base8 = ['全國', '臺北市', '新北市', '桃園市', '新竹縣市', '臺中市', '臺南市', '高雄市'];
   const regs = [...new Set([...base8, ...(P.regions || []), ...Object.keys(P.cohort || {}), ...cityKeys])].filter(k => k === '全國' || (P.cohort && P.cohort[k]) || cityKeys.includes(k) || (P.regions || []).includes(k));
@@ -612,8 +621,12 @@ function preView() {
   const toRows = (o) => ({ years: YS, rows: (DLm ? DLm.map(b => b[0]) : YS).map((y, k) => ({ y, cancel: o.c[k].slice(), total: o.c[k].reduce((a, b) => a + b, 0), deals: o.d[k] })) });
   const ck = tw !== '全部' ? r + '|' + tw : r; const CKD = MS ? MS.data : CK ? CK.data : null;
   const place = r + (tw !== '全部' ? tw : '');
-  const vol = P.vol[ri], pr = P.price[ri], M = P.month && P.month[r];
-  const C = CKD && CKD[ck] ? toRows(CKD[ck]) : (!isR && tw === '全部' && P.cohort && P.cohort[r] ? P.cohort[r] : null);
+  const PA = preAll() && CAN.preAll ? CAN.preAll : null; const vol = (PA || P).vol[ri], pr = (PA || P).price[ri], M = P.month && P.month[r];
+  // 2021 交易（或管制期間第一段）是否含 2021/7 以前之交易：發布檔逐區另記其貢獻（e），選「僅 2021/7 起」時扣除
+  const hasE = !!(CKD && Object.values(CKD).some(o => o && o.e)); const early = !hasE || ST.preEarly !== false;
+  { const se = $('#preE'); se.value = early ? '1' : '0'; se.disabled = !hasE; se.onchange = (e) => { ST.preEarly = e.target.value === '1'; try { localStorage.setItem('m_preearly', ST.preEarly ? '1' : '0'); } catch (x) {} preView(); }; }
+  const raw = CKD && CKD[ck]; const adj = raw && !early && raw.e ? { d: raw.d.map((v, i) => i ? v : v - raw.e.d), c: raw.c.map((row, i) => i ? row : row.map((v, j) => v - (raw.e.c[j] || 0))) } : raw;
+  const C = adj ? toRows(adj) : (!isR && tw === '全部' && P.cohort && P.cohort[r] ? P.cohort[r] : null);
   const OK = (i, j) => MS ? MS.ok[i][j] : j >= i; const nmB = (x) => x[0] === '資料起日' ? '起日' : x[0];
   const tlD = (i) => DLm && DLm[i][1] ? `${DLm[i][0]}（${dFull(DLm[i][1])}）` : `${C ? yy(C.rows[i].y) : ''} 年`; const tlC = (j) => CLm && CLm[j][1] ? `${CLm[j][0]}（${dFull(CLm[j][1])}）` : `${yy(YS[j] || (C && C.years[j]))} 年`;
   const tl = tlC; const uD = DLm && DLm[0][1] ? '期間' : '年度', uC = CLm && CLm[0][1] ? '期間' : '年度';
@@ -625,14 +638,15 @@ function preView() {
   if (C) { const yi = C.years.length - 1; const n = C.rows.reduce((a, x) => a + (x.cancel[yi] || 0), 0); const n0 = C.rows.reduce((a, x) => a + (x.cancel[yi - 1] || 0), 0); lead += `${C.years[yi] - 1911}年至今解約 ${fmt(n)} 件（${C.years[yi] - 1912}年全年 ${fmt(n0)} 件）。`; }
   brief('bPre', `預售屋交易與解約｜${place}`, lead || '尚無預售屋資料。');
   const o0 = () => bo();
-  if (vol) { $('#tPreN').textContent = `${r}預售屋交易量`; lineChart('cPreN', [vol], { bar: true }); }
-  if (pr) { $('#tPreP').textContent = `${r}預售屋成交單價`; lineChart('cPreP', [pr]); }
+  const sfx = PA ? '（全部預售屋）' : '';
+  if (vol) { $('#tPreN').textContent = `${r}預售屋交易量${sfx}`; $('#tPreN').nextElementSibling.textContent = PA ? '全部預售屋買賣（含店面、辦公、車位等），依交易月份（實價登錄）' : '住宅類預售屋買賣，依交易月份（實價登錄）'; lineChart('cPreN', [vol], { bar: true }); }
+  if (pr) { $('#tPreP').textContent = `${r}預售屋成交單價${sfx}`; $('#tPreP').nextElementSibling.textContent = PA ? '全部預售屋中位單價（萬元／坪；不含單獨車位交易，含一樓）' : '二樓以上住宅中位單價（萬元／坪）'; lineChart('cPreP', [pr]); }
   if (C) {
     const ys = C.years, rows = C.rows; const data = []; let mx = 0;
     rows.forEach((row, i) => row.cancel.forEach((v, j) => { if (OK(i, j)) mx = Math.max(mx, v); }));
     rows.forEach((row, i) => row.cancel.forEach((v, j) => { if (OK(i, j)) data.push({ value: [j, i + 1, v], label: { color: v > mx * 0.5 ? '#fff' : '#1a1a1a' } }); }));
     const tot = ys.map((_, j) => rows.reduce((a, x) => a + (x.cancel[j] || 0), 0));
-    $('#tPreM').textContent = `${place}預售屋解約：交易${uD} × 解約${uC}`;
+    $('#tPreM').textContent = `${place}預售屋解約${preAll() ? '（全部預售屋）' : ''}：交易${uD} × 解約${uC}`;
     // 管制期間：日期標在分界點上（格子／長條＝兩分界之間），R? 標於上方
     const cutD = (() => { const [y, m] = String(P.cut || '').split('-').map(Number); return y ? `${y}/${m}/${new Date(y, m, 0).getDate()}` : null; })();
     const xR = !!(CLm && CLm[0][1]), yR = !!(DLm && DLm[0][1]); const nC = ys.length, nD = rows.length;
@@ -654,8 +668,8 @@ function preView() {
       visualMap: { show: false, seriesIndex: 0, min: 0, max: mx || 1, inRange: { color: ['#eef3f9', '#8fb0d6', '#12305a'] } },
       series: [{ type: 'heatmap', data, label: { show: true, fontSize: fz(9.5), formatter: (p) => p.value[2] ? fmt(p.value[2]) : '' }, itemStyle: { borderColor: cv('--card'), borderWidth: 2, borderRadius: 3 } },
         { type: 'heatmap', data: tot.map((v, j) => [j, 0, v]), label: { show: true, fontSize: fz(9.5), fontWeight: 'bold', color: '#1a1a1a', formatter: (p) => fmt(p.value[2]) }, itemStyle: { color: '#e4e1da', borderColor: cv('--card'), borderWidth: 2, borderRadius: 3 } }] }), true);
-    $('#tPreR').textContent = `${place}：各交易${uD}累計解約率`; { const sb = $('#tPreR').nextElementSibling; if (sb) sb.textContent = `至今解約件數 ÷ 該${uD}交易件數；虛線為整體解約率，淡色為距資料截止未滿一年（解約仍在累積）`; }
-    const RT = uD === '年度' && r === '全國' && tw === '全部' && P.rate && P.rate.A && P.rate.A.length > rows.length && !rows.every(x => x.deals) ? P.rate : null;
+    $('#tPreR').textContent = `${place}：各交易${uD}累計解約率${preAll() ? '（全部預售屋）' : ''}`; { const sb = $('#tPreR').nextElementSibling; if (sb) sb.textContent = `至今解約件數 ÷ 該${uD}交易件數；虛線為整體解約率，淡色為距資料截止未滿一年（解約仍在累積）`; }
+    const RT = !preAll() && uD === '年度' && r === '全國' && tw === '全部' && P.rate && P.rate.A && P.rate.A.length > rows.length && !rows.every(x => x.deals) ? P.rate : null;
     if (RT) rows.forEach((x, k) => { x.total = RT.A[k]; x.deals = RT.B[k]; });
     const rate = rows.map(x => x.deals ? +(x.total / x.deals * 100).toFixed(2) : null);
     const sT = rows.reduce((a, x) => a + (x.total || 0), 0), sDl = rows.reduce((a, x) => a + (x.deals || 0), 0); const avgR = sDl ? sT / sDl * 100 : null;
