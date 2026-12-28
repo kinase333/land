@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="不動產分析">
-<meta name="version" content="行動版 v5.10">
+<meta name="version" content="行動版 v5.14">
 <title>不動產分析儀表板（行動版）</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
@@ -146,7 +146,7 @@ nav#bn button{font-size:.8rem!important}
 /* 字級、分享 */
 .fsz{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin:.6rem 0 1rem}
 .fsz button{border:1px solid var(--line);background:var(--card2);border-radius:12px;padding:.7rem .2rem;color:var(--text)}
-.fsz button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.fsz button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
 .fsz button span{display:block;font-family:var(--serif);font-weight:700}
 .fsprev{font-family:var(--serif);color:var(--ink);line-height:1.7;padding:.7rem .8rem;border:1px dashed var(--line);border-radius:10px}
 .qr{display:grid;place-items:center;margin:.6rem auto .4rem;width:min(68vw,15rem);background:#fff;padding:.7rem;border-radius:12px;border:1px solid var(--line)}
@@ -159,7 +159,8 @@ nav#bn button{font-size:.8rem!important}
 #grT,#pjT{width:100%;table-layout:fixed;font-size:.9rem}#grT th,#grT td,#pjT th,#pjT td{white-space:normal;word-break:break-all;padding:.45rem .3rem}#grT th:first-child,#pjT th:first-child{width:44%}#grT th:not(:first-child),#pjT th:not(:first-child){font-size:.85em}#grT tr.sub td{color:var(--muted);font-size:.85em}#grT th{cursor:pointer;white-space:nowrap}
 .src{font-size:.8rem;color:var(--muted);line-height:1.65;margin:.2rem .3rem 1.2rem}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
-.btn2{border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:12px;padding:.7rem;font-weight:600;font-size:.95rem}
+.btn2{border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:12px;padding:.7rem;font-weight:600;font-size:.95rem}.btn2.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+:root[data-theme=dark] .chip.on,:root[data-theme=dark] .grid3 button.on{color:#0f141b}
 .btn{font-size:.95rem}
 .shh{font-family:var(--serif);font-size:1.15rem;color:var(--ink);margin:.2rem 0 .1rem}
 /* 介面框架固定大小，僅閱讀內容隨字級放大 */
@@ -255,7 +256,7 @@ section.view>.jump+.sech,section.view>.jump+.brief+.card.flt+.sech{margin-top:.6
     <div class="card flt"><div class="fgrid"><label><span>縣市</span><select class="msel" id="preReg"></select></label><label><span>行政區</span><select class="msel" id="preTown"></select></label></div><div id="preScope" class="seg2" style="margin-top:.55rem"><span>統計口徑</span><button data-a="0">住宅（房地）</button><button data-a="1">全部預售屋</button></div><div class="sub" style="margin:.4rem 0 0" id="preScopeSub">適用於本頁交易量、單價、解約矩陣與累計解約率、近期預售建案</div></div>
     <h3 class="sech" id="s-pre-tx">交易量與單價</h3>
     <div class="card"><h3 id="tPreN">預售屋交易量</h3><div class="sub">住宅類預售屋買賣，依交易月份（實價登錄）</div><div id="cPreN" class="chart s"></div></div>
-    <div class="card"><h3 id="tPreP">預售屋成交單價</h3><div class="sub">二樓以上住宅中位單價（萬元／坪）</div><div id="cPreP" class="chart s"></div></div>
+    <div class="card"><h3 id="tPreP">預售屋成交單價</h3><div class="sub">二樓以上住宅中位單價（萬元／坪，不含車位）</div><div id="cPreP" class="chart s"></div></div>
     <h3 class="sech" id="s-pre-can">解約</h3>
     <div class="card"><h3 id="tPreM">預售屋解約：交易年度 × 解約年度</h3><div class="fgrid" style="margin:.2rem 0 .3rem"><label><span>交易切分</span><select class="msel" id="preMD"><option value="Y">年度</option><option value="R">管制期間（R3 起）</option></select></label><label><span>2021 交易</span><select class="msel" id="preE"><option value="1">含 2021 年以前</option><option value="0">僅 2021 年</option></select></label><label><span>解約切分</span><select class="msel" id="preMC"><option value="Y">年度</option><option value="R">管制期間（R3 起）</option></select></label></div><div class="ckrow"><span>合計顯示</span><label><input type="checkbox" id="preTR"> 右欄（各交易年度）</label><label><input type="checkbox" id="preTC"> 底列（各解約年度）</label></div><div class="howto" id="howPreM">每一列為交易年度（由下而上由遠至近）、每一欄為解約年度，顏色愈深表示件數愈多。解約率＝該年度交易案件累計至今之解約件數 ÷ 該年度交易件數。資料依實價登錄預售屋買賣（含解約註記）計算；預設為住宅（房地），可切換為全部預售屋。</div><div id="cPreM" class="chart t"></div><div class="tw dt" id="dtPreM"><table id="tbPreM" class="mxt"></table></div><div class="cfoot"><span class="csrc" id="srcPreM"></span><div class="cbtn" data-c="PreM"><button data-a="how">判讀說明</button><button data-a="tbl">數據表</button><button data-a="png">下載圖檔</button></div></div></div>
     <div class="card"><h3 id="tPreR">各交易年度累計解約率</h3><div class="howto" id="howPreR">每一列為交易年度（由下而上由遠至近）、每一欄為解約年度，顏色愈深表示件數愈多。解約率＝該年度交易案件累計至今之解約件數 ÷ 該年度交易件數。資料依實價登錄預售屋買賣（含解約註記）計算；預設為住宅（房地），可切換為全部預售屋。</div><div id="cPreR" class="chart s"></div><div class="tw dt" id="dtPreR"><table id="tbPreR" class="mxt"></table></div><div class="cfoot"><span class="csrc" id="srcPreR"></span><div class="cbtn" data-c="PreR"><button data-a="how">判讀說明</button><button data-a="tbl">數據表</button><button data-a="png">下載圖檔</button></div></div></div>
@@ -294,8 +295,8 @@ section.view>.jump+.sech,section.view>.jump+.brief+.card.flt+.sech{margin-top:.6
     <h3 class="sech" id="s-mkt-pr">價格</h3>
     <div class="brief" id="bTrend"></div>
     <div class="card"><h3>單價走勢</h3><div class="sub" id="trSub"></div><div class="chips" id="rng"></div><div id="cTrend" class="chart"></div></div>
-    <div class="card"><h3>區域比較</h3><div class="sub">目前區域 vs 所屬縣市 vs 全國（月中位單價）</div><div class="chips" id="rng2"></div><div id="cCmp" class="chart t"></div></div>
-    <div class="card"><h3>單價年增率</h3><div class="sub">月中位單價較去年同月</div><div id="cYoy" class="chart"></div></div>
+    <div class="card"><h3>區域比較</h3><div class="sub">目前區域 vs 所屬縣市 vs 全國（月中位單價，不含車位）</div><div class="chips" id="rng2"></div><div id="cCmp" class="chart t"></div></div>
+    <div class="card"><h3>單價年增率</h3><div class="sub">月中位單價（不含車位）較去年同月</div><div id="cYoy" class="chart"></div></div>
     <h3 class="sech" id="s-mkt-vol">交易量與結構</h3>
     <div class="card"><h3>交易筆數</h3><div class="sub" id="volSub"></div><div id="cVol" class="chart s"></div></div>
     <div class="card"><h3>建物型態</h3><div class="sub" id="tySub"></div><div id="cType" class="chart s"></div></div>
@@ -317,7 +318,7 @@ section.view>.jump+.sech,section.view>.jump+.brief+.card.flt+.sech{margin-top:.6
 <div class="sheet full" id="shRp"><div class="pn"><div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><button class="ib" id="rpBack">‹</button><div style="flex:1;min-width:0"><b id="rpT" style="font-size:1.0rem"></b><div class="sub" id="rpD" style="margin:0"></div></div></div><div id="rpBody"></div></div></div>
 <div class="sheet full" id="shDrill"><div class="pn"><div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><button class="ib" id="drBack">‹</button><div style="flex:1;min-width:0"><b id="drT0" style="font-size:1.0rem">解約明細</b><div class="sub" id="drD" style="margin:0"></div></div></div><div id="drillBody"></div></div></div>
 <div class="sheet" id="shInfo"><div class="bd"></div><div class="pn"><div class="grab"></div><div id="infoBody"></div></div></div>
-<div class="sheet" id="shFs"><div class="bd"></div><div class="pn"><div class="grab"></div><div class="shh">閱讀設定</div><div class="sub">字級、管制措施標示、紀年與深淺色設定會保留在此手機</div><div class="fsz" id="fszBtns"></div><div class="fsprev">紅燈項數多於綠燈，依評估架構，市場仍有過熱跡象。</div><div class="gh">圖表標示管制措施（R1 起各波）</div><div class="row2"><button class="btn2" id="rOn">顯示</button><button class="btn2" id="rOff">不顯示</button></div><div class="gh">紀年</div><div class="row2"><button class="btn2" id="erRoc">民國（115年）</button><button class="btn2" id="erAd">西元（2026年）</button></div><div class="gh">顯示</div><div class="row2"><button class="btn2" id="thLight">淺色</button><button class="btn2" id="thDark">深色</button></div><button class="btn2 shx" style="width:100%;margin-top:.9rem">完成</button></div></div>
+<div class="sheet" id="shFs"><div class="bd"></div><div class="pn"><div class="grab"></div><div class="shh">閱讀設定</div><div class="sub">字級、管制措施標示、紀年與深淺色設定會保留在此手機</div><div class="fsz" id="fszBtns"></div><div class="fsprev">紅燈項數多於綠燈，依評估架構，市場仍有過熱跡象。</div><div class="gh">圖表標示管制措施（R1 起各波）</div><div class="row2"><button class="btn2" id="rOn">顯示</button><button class="btn2" id="rOff">不顯示</button></div><div class="gh">紀年</div><div class="row2"><button class="btn2" id="erRoc" data-noera>民國（115年）</button><button class="btn2" id="erAd" data-noera>西元（2026年）</button></div><div class="gh">顯示</div><div class="row2"><button class="btn2" id="thLight">淺色</button><button class="btn2" id="thDark">深色</button></div><button class="btn2 shx" style="width:100%;margin-top:.9rem">完成</button></div></div>
 <div class="sheet" id="shShare"><div class="bd"></div><div class="pn"><div class="grab"></div><div class="shh">分享本頁</div><div class="sub" id="shareSub"></div><div class="qr" id="qrBox"></div><div class="url" id="shareUrl"></div><div class="row2"><button class="btn2" id="shNative">傳送連結</button><button class="btn2" id="shCopy">複製連結</button></div><p class="sub" style="margin-top:.8rem">對方以手機相機掃描 QR code 即可開啟相同頁面與區域。</p><button class="btn2 shx" style="width:100%">關閉</button></div></div>
 <input type="file" id="pick" multiple webkitdirectory style="display:none">
 
@@ -336,9 +337,10 @@ const aY = (adY) => isRoc() ? +adY - 1911 : +adY;              // 西元年 → 
 // 將字串中「有日期脈絡」的年份（後接 年、/、-、Q、第）轉為目前紀年；民國 3 位數與西元 4 位數皆可
 const E = (s) => typeof s !== 'string' ? s : s.replace(/(^|[^\d,.])(\d{4}(?=-\d)|\d{2,4}(?=\s?年|\/\d|Q\d|第))/g, (m0, p, y) => { y = +y; if (y >= 1912 && y <= 2150) return p + aY(y); if (y >= 90 && y <= 239) return p + eY(y); return m0; });
 const EC = (v) => typeof v === 'string' ? (/^(20\d\d|1[0-3]\d|9\d)$/.test(v) ? E(v + '年').slice(0, -1) : E(v)) : v;   // 圖表類別標籤（可為單獨年份）
-function eraWalk(root) { if (!root) return; const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: (n) => n.parentNode && /^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+const noEra = (n) => !!(n.parentElement && n.parentElement.closest('[data-noera]'));   // 紀年選項本身的示例年份不轉換
+function eraWalk(root) { if (!root) return; const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: (n) => noEra(n) || n.parentNode && /^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
   let n; while ((n = w.nextNode())) { const t = n.nodeValue; if (/\d{2,4}(\s?年|\/\d|-\d|Q\d|第)/.test(t)) { const u = E(t); if (u !== t) n.nodeValue = u; } } }
-new MutationObserver((ms) => { for (const m of ms) { if (m.type === 'characterData') { const t = m.target.nodeValue, u = E(t); if (u !== t) m.target.nodeValue = u; } else m.addedNodes.forEach(x => x.nodeType === 3 ? (() => { const u = E(x.nodeValue); if (u !== x.nodeValue) x.nodeValue = u; })() : x.nodeType === 1 && eraWalk(x)); } })
+new MutationObserver((ms) => { for (const m of ms) { if (noEra(m.target)) continue; if (m.type === 'characterData') { const t = m.target.nodeValue, u = E(t); if (u !== t) m.target.nodeValue = u; } else m.addedNodes.forEach(x => noEra(x) || (x.parentNode && x.parentNode.dataset && 'noera' in x.parentNode.dataset) ? null : x.nodeType === 3 ? (() => { const u = E(x.nodeValue); if (u !== x.nodeValue) x.nodeValue = u; })() : x.nodeType === 1 && eraWalk(x)); } })
   .observe(document.documentElement, { childList: true, subtree: true, characterData: true });
 // 圖表：類別軸標籤、圖例、系列名稱與提示框內容一律轉為目前紀年
 function eraOpt(o) { if (!o || typeof o !== 'object') return o;
@@ -403,7 +405,7 @@ const mLong = (m) => { const t = m + M0; return `${eY(Math.floor(t / 12))}年${t
 const FK = () => (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) / 16; const fz = (n) => Math.round(n * 1.15 * FK() * 10) / 10;
 const ST = { era: 'roc', rOn: true, cat: 'biz', city: -1, town: -1, tab: 'pre', rng: 36, map: 'price', rp: null, rpF: 'Q', rpV: 'raw', rpR: new Set([0, 1, 2, 3, 4, 5, 6]), twSort: 'p', twWin: 12, fpReg: 0, bandReg: 1 };
 let META, AGG = {}, MAPD = {}, REM = null, REP = null, MON = null, CAN = null, PFX = 'data/';
-const APPVER = '行動版 v5.10';
+const APPVER = '行動版 v5.14';
 const fmt = (v, d = 0) => v == null || !Number.isFinite(v) ? '–' : v.toLocaleString('zh-TW', { minimumFractionDigits: d, maximumFractionDigits: d });
 const pct = (r, d = 1) => Number.isFinite(r) ? (r >= 0 ? '+' : '') + (r * 100).toFixed(d) + '%' : '–';
 const cv = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -486,6 +488,7 @@ function openInfo() {
   const b = META.built ? new Date(META.built) : null;
   const cats = Object.entries(META.cats || {}).map(([k, n]) => `${k === 'remark' ? '預售屋建案' : CATS[k].name}：${fmt(n)} 筆`).join('、');
   $('#infoBody').innerHTML = `<b style="font-size:1.0667rem">資料說明</b><p class="muted" style="line-height:1.8;font-size:0.9rem">${APPVER}<br>${MON ? `監測指標：評估季別 ${MON.latestQ}，產製於 ${new Date(MON.built).toLocaleString('zh-TW')}<br>` : ''}${cats ? `實價登錄資料：${cats}<br>彙總時間：${b ? b.toLocaleString('zh-TW') : '–'}<br>` : ''}${META.note ? esc(META.note) + '<br>' : ''}資料來源：本行統計資料庫、內政部、金管會及相關民間機構；實價登錄資料取自內政部不動產交易實價查詢服務網。</p>
+    ${META.defTxt ? `<b style="font-size:1.0667rem">單價、面積定義</b><p class="muted" style="line-height:1.8;font-size:0.9rem">${META.defTxt.map(([a, t]) => `<b>${esc(a)}</b>：${esc(t)}。`).join('<br>')}${META.def ? '<br>' + Object.entries(META.def).map(([k, d]) => `${CATS[k].name}：附車位 ${fmt(d.car)} 筆，其中車位未拆分 ${fmt(d.mix)} 筆${d.tt ? `，透天厝 ${fmt(d.tt)} 筆` : ''}`).join('；') + '。' : ''}</p>` : ''}
     <p class="muted" style="font-size:0.8333rem;line-height:1.7">加入主畫面：iPhone 於 Safari 點選「分享」後選「加入主畫面」；Android 於 Chrome 選單點選「加到主畫面」。</p>
     <div style="display:flex;gap:8px"><button class="btn" id="thm">切換深淺色</button><button class="btn" style="background:var(--card2);color:var(--text)" onclick="location.reload()">重新整理</button></div>`;
   $('#thm').onclick = () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = t; try { localStorage.setItem('m_theme', t); } catch (e) {} location.reload(); };
@@ -710,7 +713,7 @@ function preView() {
   const o0 = () => bo();
   const sfx = PA ? '（全部預售屋）' : '';
   if (vol) { $('#tPreN').textContent = `${r}預售屋交易量${sfx}`; $('#tPreN').nextElementSibling.textContent = PA ? '全部預售屋買賣（含店面、辦公、車位等），依交易月份（實價登錄）' : '住宅類預售屋買賣，依交易月份（實價登錄）'; lineChart('cPreN', [vol], { bar: true }); }
-  if (pr) { $('#tPreP').textContent = `${r}預售屋成交單價${sfx}`; $('#tPreP').nextElementSibling.textContent = PA ? '全部預售屋中位單價（萬元／坪；不含單獨車位交易，含一樓）' : '二樓以上住宅中位單價（萬元／坪）'; lineChart('cPreP', [pr]); }
+  if (pr) { $('#tPreP').textContent = `${r}預售屋成交單價${sfx}`; $('#tPreP').nextElementSibling.textContent = PA ? '全部預售屋中位單價（萬元／坪，不含車位；含一樓）' : '二樓以上住宅中位單價（萬元／坪，不含車位）'; lineChart('cPreP', [pr]); }
   if (C) {
     // ── 以下兩圖比照桌面版「交易與解約」頁：標籤、配色、圖例、數據表、資料來源均相同 ──
     const ys = C.years, rows = C.rows, nC = ys.length, nD = rows.length, pa = preAll(); const dark = document.documentElement.dataset.theme === 'dark';
@@ -804,12 +807,16 @@ function openFs() {
   const cur = parseFloat(getComputedStyle(document.documentElement).fontSize);
   $('#fszBtns').innerHTML = FS_STEPS.map(([px, l]) => `<button data-px="${px}" class="${Math.round(cur) === px ? 'on' : ''}"><span style="font-size:${px / 16 * 1.05}rem">字</span>${l}</button>`).join('');
   $$('#fszBtns button').forEach(b => b.onclick = () => { applyFs(+b.dataset.px); $$('#fszBtns button').forEach(x => x.classList.toggle('on', x === b)); refresh(); });
-  const th = (t) => { document.documentElement.dataset.theme = t; try { localStorage.setItem('m_theme', t); } catch (e) {} refresh(); };
+  // 目前選擇者反白標示（管制措施、紀年、深淺色一致）
+  const mark = () => [['#rOn', rOn()], ['#rOff', !rOn()], ['#erRoc', isRoc()], ['#erAd', !isRoc()], ['#thLight', document.documentElement.dataset.theme !== 'dark'], ['#thDark', document.documentElement.dataset.theme === 'dark']]
+    .forEach(([q, on]) => { $(q).classList.toggle('on', on); $(q).setAttribute('aria-pressed', on); });
+  const keep = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+  const th = (t) => { document.documentElement.dataset.theme = t; keep('m_theme', t); mark(); refresh(); };
+  const er = (v) => { ST.era = v; keep('m_era', v); mark(); refresh(); eraWalk(document.body); };
+  const rs = (v) => { ST.rOn = v; keep('m_ron', v ? '1' : '0'); mark(); refresh(); };
   $('#thLight').onclick = () => th('light'); $('#thDark').onclick = () => th('dark');
-  const er = (v) => { ST.era = v; try { localStorage.setItem('m_era', v); } catch (e) {} $('#erRoc').classList.toggle('on', v === 'roc'); $('#erAd').classList.toggle('on', v === 'ad'); refresh(); eraWalk(document.body); };
-  const rs = (v) => { ST.rOn = v; try { localStorage.setItem('m_ron', v ? '1' : '0'); } catch (e) {} $('#rOn').classList.toggle('on', v); $('#rOff').classList.toggle('on', !v); refresh(); };
-  $('#rOn').classList.toggle('on', rOn()); $('#rOff').classList.toggle('on', !rOn()); $('#rOn').onclick = () => rs(true); $('#rOff').onclick = () => rs(false);
-  $('#erRoc').classList.toggle('on', isRoc()); $('#erAd').classList.toggle('on', !isRoc()); $('#erRoc').onclick = () => er('roc'); $('#erAd').onclick = () => er('ad');
+  $('#rOn').onclick = () => rs(true); $('#rOff').onclick = () => rs(false);
+  $('#erRoc').onclick = () => er('roc'); $('#erAd').onclick = () => er('ad'); mark();
   $('#shFs').style.display = 'block';
 }
 /* ---------- 分享：連結帶入目前頁面與區域，QR code 於本機產生 ---------- */
@@ -866,7 +873,7 @@ function home() {
   // 走勢：單價與筆數分列兩圖（避免雙座標軸）
   rngChips('#rng'); const n = nEff(A); const from = ST.rng ? Math.max(0, n - ST.rng) : 0;
   const labels = [], med = [], cnt = []; for (let m = from; m < n; m++) { labels.push(mLab(A.m0 + m)); med.push(A.p[L].med[g][m]); cnt.push(A.p[L].cnt[g][m]); }
-  $('#trSub').textContent = `${areaName()}｜每月中位單價（${C.unit}）`; $('#volSub').textContent = `${areaName()}｜每月交易筆數`;
+  $('#trSub').textContent = `${areaName()}｜每月中位單價（${C.unit}，不含車位）`; $('#volSub').textContent = `${areaName()}｜每月交易筆數`;
   const lastV = med.filter(Number.isFinite).at(-1);
   const o = bo(); ch('cTrend').setOption(Object.assign(o, { legend: { show: false }, grid: { left: 40, right: 16, top: 18, bottom: 26 }, xAxis: ax(o, { type: 'category', data: labels, splitLine: { show: false } }), yAxis: ax(o, { type: 'value', scale: true }),
     series: [{ name: '中位單價', type: 'line', smooth: true, showSymbol: false, data: med, lineStyle: { width: 2.6, color: C.c }, itemStyle: { color: C.c }, areaStyle: { color: grad(C.c) },
